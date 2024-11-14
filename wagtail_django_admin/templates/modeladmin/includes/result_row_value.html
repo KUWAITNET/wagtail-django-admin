@@ -1,5 +1,5 @@
-{% load i18n modeladmin_tags %}
-{{ item }}
+{% load i18n modeladmin_tags wagtailimages_tags %}
+{% if change_order and obj.image %}{% image obj.image height-100 %}{% endif %} {{ item }}
 {% if add_action_buttons %}
     {% if action_buttons %}
     <ul class="actions">
