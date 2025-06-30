@@ -1,4 +1,4 @@
-{% load wagtailadmin_tags %}
+{% load wagtailadmin_tags static %}
 function createElementFromHTML(htmlString) {
     var div = document.createElement('div');
     div.innerHTML = htmlString.trim();
@@ -9,23 +9,31 @@ function createElementFromHTML(htmlString) {
 function insertAfter(newNode, existingNode) {
     existingNode.parentNode.insertBefore(newNode, existingNode.nextSibling);
 }
-function addSideMenuElement(id, icon, content, href) {
-    let sidbarSearch = $('form[role="search"]')[0];
-    let sidebarinner = $(".sidebar-custom-branding")[0];
 
-    let newSideMenulement = createElementFromHTML(`<a id="${id}" class="sidebar-menu-item__link ">${icon}<span class="menuitem-label">${content}</span></a>`)
+function insertAsFirstChild(newNode, parentNode) {
+    parentNode.insertBefore(newNode, parentNode.firstChild);
+}
+
+function addSideMenuElement(id, content, href) {
+    console.log("addSideMenuElement");
+    console.log($(".sidebar__inner"));
+    console.log($(".sidebar__inner").length);
+    let sidebarinner = $(".sidebar__inner")[0];
+
+    let newSideMenulement = createElementFromHTML(`<a id="${id}" class="sidebar-menu-item__link ">${content}</a>`)
     newSideMenulement.href = href;
-    let liElement = document.createElement('li');
-    liElement.classList.add('sidebar-menu-item')
-    liElement.appendChild(newSideMenulement);
-    insertAfter(liElement, sidebarinner);
-    {% comment %} insertAfter(liElement, sidbarSearch); {% endcomment %}
+    let nicePaddingElement = document.createElement('div');
+    nicePaddingElement.classList.add('language-converter')
+    nicePaddingElement.classList.add('nice-padding')
+    nicePaddingElement.appendChild(newSideMenulement);
+    insertAsFirstChild(nicePaddingElement, sidebarinner);
+    console.log(nicePaddingElement);
+    console.log(sidebarinner);
 }
 addEventListener("DOMContentLoaded", (event) => {
     changeLangElementID = 'change-lang';
     changeLangElementHref = '{% url "switch_lang" %}';
-    changeLangElementIcon = '{% icon name="site" class_name="messages-icon" %}';
-    changeLangElementContent = '{{ other_lang }}';
-
-    addSideMenuElement(changeLangElementID, changeLangElementIcon, changeLangElementContent, changeLangElementHref)
+    changeLangElementContent = '<img src="{% static "wagtail_django_admin/language-switcher.png" %}" style="height: 50px; width: 50px;">';
+    console.log(changeLangElementContent);
+    addSideMenuElement(changeLangElementID, changeLangElementContent, changeLangElementHref)
 });
