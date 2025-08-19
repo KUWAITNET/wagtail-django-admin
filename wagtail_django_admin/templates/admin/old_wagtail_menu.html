@@ -17,7 +17,7 @@
 </aside>
 {# Backwards-compatibility for branding_logo customisations in legacy sidebar. #}
 {# RemovedInWagtail218Warning Remove when removing the legacy sidebar. #}
-<script>
+<script nonce="{{ CSP_NONCE }}">
     const branding_logo = document.querySelector('[data-wagtail-sidebar-branding-logo]');
     const legacySidebar = document.querySelector('[data-nav-primary]');
     if (branding_logo && branding_logo.innerHTML && legacySidebar) {
