@@ -14,7 +14,7 @@
 
 {% block search %}
     {% search_form %}
-    <script>
+    <script nonce="{{ CSP_NONCE }}">
         // this is script for autoupdating of search results
         let searchDelay;    // will contain a timeout instance
         function setSearchTimeout() {
@@ -80,7 +80,7 @@
                     <!--/span-->
                 {% endif %}
             </ul><br class="clear">
-            <script>
+            <script nonce="{{ CSP_NONCE }}">
                 $('.toplinks a').click( function ( e ) {
                     e.preventDefault();
                     let newUrl = new URL( document.URL );
