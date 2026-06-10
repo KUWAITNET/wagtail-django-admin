@@ -4,9 +4,10 @@ import re
 import sys
 
 try:
-    from setuptools import setup
+    from setuptools import find_packages, setup
 except ImportError:
     from distutils.core import setup
+    find_packages = None
 
 
 def get_version(*file_paths):
@@ -50,9 +51,17 @@ setup(
     author='Ahmed ElBahnihi',
     author_email='abahnihi@gmail.com',
     url='https://github.com/abahnihi/wagtail-django-admin',
-    packages=[
-        'wagtail_django_admin',
-    ],
+    packages=(
+        find_packages(include=["wagtail_django_admin", "wagtail_django_admin.*"])
+        if find_packages
+        else ["wagtail_django_admin"]
+    ),
+    package_data={
+        "wagtail_django_admin": [
+            "templates/**/*",
+            "static/**/*",
+        ],
+    },
     include_package_data=True,
     install_requires=[
     ],
