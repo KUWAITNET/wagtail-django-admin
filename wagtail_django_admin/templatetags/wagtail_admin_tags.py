@@ -81,7 +81,8 @@ def correct_i18n(url, lang_code):
         url = url[len(settings.FORCE_SCRIPT_NAME):]
 
     if settings.USE_I18N:
-        url_lang = url.split("/")[1] if url.split("/") else None
+        url_parts = url.split("/")
+        url_lang = url_parts[1] if len(url_parts) > 1 else None
         if url_lang and url_lang in LANGUAGES:
             new_url = "/" + "/".join([lang_code] + url.split("/")[2:])
         else:

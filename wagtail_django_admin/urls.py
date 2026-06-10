@@ -1,5 +1,7 @@
 import django
 
+from django.urls import path
+
 try:
     from django.conf.urls import url
 except ImportError:
@@ -13,8 +15,8 @@ javascript_catalog = JavaScriptCatalog.as_view()
 app_name = "wagtail_django_admin"
 
 urlpatterns = [
-    url(
-        r"^jsi18n/$",
+    path(
+        "jsi18n/",
         javascript_catalog,
         {"packages": "django.contrib.admin+wagtail_django_admin"},
         name="jsi18n",

@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from modelcluster.fields import ParentalKey
 from wagtail.admin.edit_handlers import FieldPanel, MultiFieldPanel, InlinePanel, FieldRowPanel
-from wagtail.core.models import Page, Orderable
+from wagtail.models import Page, Orderable
 
 # Create your models here.
 

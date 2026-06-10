@@ -41,7 +41,7 @@ LANGUAGES = [lang[0] for lang in settings.LANGUAGES]
 def url_no_i18n(url, *args, **kwargs):
     if settings.USE_I18N:
         if settings.FORCE_SCRIPT_NAME:
-            m = re.match(r"{}(/[^/]*)(/.*$)".format(settings.FORCE_SCRIPT_NAME), url)
+            m = re.match(fr"{settings.FORCE_SCRIPT_NAME}(/[^/]*)(/.*$)", url)
         else:
             m = re.match(r"(/[^/]*)(/.*$)", url)
         url_lang = m.groups()[0][1:]
@@ -169,7 +169,7 @@ def get_possible_language_codes():
     split = language_code.split("-", 2)
     if len(split) == 2:
         language_code = (
-            "%s-%s" % (split[0].lower(), split[1].upper())
+            "{}-{}".format(split[0].lower(), split[1].upper())
             if split[0] != split[1]
             else split[0]
         )
@@ -303,23 +303,21 @@ if have_index_view:
 
                     if month:
                         data["days"] = list(
-                            set([getattr(result, field_name).day for result in results])
+                            {getattr(result, field_name).day for result in results}
                         )
                     elif year:
                         data["months"] = list(
-                            set(
-                                [
+                            {
                                     (
                                         getattr(result, field_name).month,
                                         getattr(result, field_name).strftime("%B"),
                                     )
                                     for result in results
-                                ]
-                            )
+                            }
                         )
                     else:
                         data["years"] = list(
-                            set([getattr(result, field_name).year for result in results])
+                            {getattr(result, field_name).year for result in results}
                         )
 
                 else:
@@ -713,7 +711,7 @@ if have_index_view:
             result_count = paginator.count
 
             try:
-                result_list = paginator.page((self.page_num + 1)).object_list
+                result_list = paginator.page(self.page_num + 1).object_list
             except PageNotAnInteger:
                 # If page is not an integer, deliver first page.
                 result_list = paginator.page(1).object_list
@@ -733,7 +731,7 @@ if have_index_view:
 
             response.context_data["module_name"] = str(opts.verbose_name_plural)
             response.context_data["selection_note"] = _(
-                "0 of %(cnt)s selected" % {"cnt": len(cl["result_list"])},
+                "0 of {cnt} selected".format(cnt=len(cl["result_list"])),
             )
             response.context_data["selection_note_all"] = _(
                 selection_note_all % {"total_count": cl["result_count"]},

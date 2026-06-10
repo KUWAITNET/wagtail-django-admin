@@ -1,5 +1,3 @@
-from __future__ import unicode_literals
-
 from collections import OrderedDict
 
 from django import VERSION
@@ -10,7 +8,7 @@ from django.contrib.admin.widgets import FilteredSelectMultiple
 from django.contrib.contenttypes.models import ContentType
 from django.forms import SelectMultiple
 from django.template.loader import get_template
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 from django.utils.safestring import mark_safe
 from .settings import (
     EXCLUDE_FUNCTION,
@@ -45,7 +43,7 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
         attrs=None,
         choices=(),
     ):
-        super(TabularPermissionsWidget, self).__init__(
+        super().__init__(
             verbose_name, is_stacked, attrs, choices
         )
         self.managed_perms = []
@@ -63,10 +61,10 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
             .values("id", "codename", "content_type_id")
             .order_by("codename")
         )
-        excluded_perms = set([])
+        excluded_perms = set()
         codename_id_map = {}
         for p in all_perms:
-            codename_id_map["%s_%s" % (p["codename"], p["content_type_id"])] = p["id"]
+            codename_id_map["{}_{}".format(p["codename"], p["content_type_id"])] = p["id"]
 
         # reminder_perms used to detect if the tabular permissions covers all permissions,
         # if true, we don't need to make the default widget visible.
@@ -77,7 +75,7 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
 
         for app in apps.get_app_configs():
             app_dict = {
-                "verbose_name": force_text(app.verbose_name),
+                "verbose_name": force_str(app.verbose_name),
                 "label": app.label,
                 "models": OrderedDict(),
             }
@@ -96,22 +94,22 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
                 change_perm_name = get_perm_name(model_name, "change")
                 delete_perm_name = get_perm_name(model_name, "delete")
                 view_perm_id = codename_id_map.get(
-                    "%s_%s" % (view_perm_name, ct_id), False
+                    "{}_{}".format(view_perm_name, ct_id), False
                 )
                 add_perm_id = codename_id_map.get(
-                    "%s_%s" % (add_perm_name, ct_id), False
+                    "{}_{}".format(add_perm_name, ct_id), False
                 )
                 change_perm_id = codename_id_map.get(
-                    "%s_%s" % (change_perm_name, ct_id), False
+                    "{}_{}".format(change_perm_name, ct_id), False
                 )
                 delete_perm_id = codename_id_map.get(
-                    "%s_%s" % (delete_perm_name, ct_id), False
+                    "{}_{}".format(delete_perm_name, ct_id), False
                 )
                 if model._meta.permissions:
                     custom_permissions_available = True
                     for codename, perm_name in model._meta.permissions:
                         c_perm_id = codename_id_map.get(
-                            "%s_%s" % (codename, ct_id), False
+                            "{}_{}".format(codename, ct_id), False
                         )
                         verbose_name = TRANSLATION_FUNC(codename, perm_name, ct_id)
                         model_custom_permissions.append(
@@ -130,12 +128,12 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
                         [view_perm_id, add_perm_id, change_perm_id, delete_perm_id]
                         + model_custom_permissions_ids
                     )
-                    reminder_perms.pop("%s_%s" % (view_perm_name, ct_id), False)
-                    reminder_perms.pop("%s_%s" % (add_perm_name, ct_id), False)
-                    reminder_perms.pop("%s_%s" % (change_perm_name, ct_id), False)
-                    reminder_perms.pop("%s_%s" % (delete_perm_name, ct_id), False)
+                    reminder_perms.pop("{}_{}".format(view_perm_name, ct_id), False)
+                    reminder_perms.pop("{}_{}".format(add_perm_name, ct_id), False)
+                    reminder_perms.pop("{}_{}".format(change_perm_name, ct_id), False)
+                    reminder_perms.pop("{}_{}".format(delete_perm_name, ct_id), False)
                     for c, v, _id in model_custom_permissions:
-                        reminder_perms.pop("%s_%s" % (c, ct_id), False)
+                        reminder_perms.pop("{}_{}".format(c, ct_id), False)
 
                     # because the logic of exclusion should/would work on both the tabular_permissin widget and the normal widget
                     # ie bydefautlwe exclude the session, admin log permissions and we dont want that on either widgets
@@ -149,10 +147,10 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
                     app_dict["models"][model_name] = {
                         "model_name": model_name,
                         "model": model,
-                        "verbose_name_plural": force_text(
+                        "verbose_name_plural": force_str(
                             model._meta.verbose_name_plural
                         ),
-                        "verbose_name": force_text(model._meta.verbose_name),
+                        "verbose_name": force_str(model._meta.verbose_name),
                         "view_perm_id": view_perm_id,
                         "view_perm_name": view_perm_name,
                         "add_perm_id": add_perm_id,
@@ -212,6 +210,6 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
         output = original_class.render(name, value, attrs, renderer)
 
         initial = mark_safe("".join(output))
-        response = " <hr/>".join([force_text(body), force_text(initial)])
+        response = " <hr/>".join([force_str(body), force_str(initial)])
         # response = force_text(body)
         return mark_safe(response)

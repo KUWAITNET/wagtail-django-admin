@@ -7,7 +7,7 @@ from wagtail.users.models import UserProfile
 from wagtail_django_admin.middleware import WagtailDjangoAdminLanguageMiddleware
 
 try:
-    from wagtail.core import hooks
+    from wagtail import hooks
 except ModuleNotFoundError:
     from wagtail import hooks
 

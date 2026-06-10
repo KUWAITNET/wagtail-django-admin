@@ -2,7 +2,7 @@ from django.conf import settings as django_settings
 from django.contrib.auth import get_user_model
 
 try:
-    from wagtail.core import hooks
+    from wagtail import hooks
 except ModuleNotFoundError:
     from wagtail import hooks
 from django.urls import path
@@ -23,7 +23,7 @@ User = get_user_model()
 
 
 def lang_switcher_view(request):
-    url = request.META["HTTP_REFERER"]
+    url = request.headers["referer"]
     # Change the user wagtail profile language
     curr_lang = get_language()
     lang = list(filter(lambda lang: lang[0] != curr_lang, WAGTAIL_ADMIN_LANGUAGES))[0][
