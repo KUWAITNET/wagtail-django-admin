@@ -1,3 +1,5 @@
+import re
+
 from django.templatetags.static import static
 from django.utils.translation import gettext as _
 from django.utils.html import format_html
@@ -5,11 +7,31 @@ from django.urls import reverse
 from django.utils.translation import activate
 from wagtail.users.models import UserProfile
 from wagtail_django_admin.middleware import WagtailDjangoAdminLanguageMiddleware
+from wagtail.contrib.modeladmin.views import CreateView
 
 try:
     from wagtail import hooks
 except ModuleNotFoundError:
     from wagtail import hooks
+
+
+def _create_url(self):
+    url = self.url_helper.create_url
+    lang_code = self.request.LANGUAGE_CODE
+    # Replace the language prefix in the URL with the current language
+    return re.sub(r'^/[a-z]{2}/', f'/{lang_code}/', url)
+
+
+def _index_url(self):
+    url = self.url_helper.index_url
+    lang_code = self.request.LANGUAGE_CODE
+    # Replace the language prefix in the URL with the current language
+    return re.sub(r'^/[a-z]{2}/', f'/{lang_code}/', url)
+
+
+# Override CreateView methods to use correct language URLs
+CreateView.create_url = property(_create_url)
+CreateView.index_url = property(_index_url)
 
 
 @hooks.register("insert_global_admin_css", order=100)
