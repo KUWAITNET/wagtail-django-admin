@@ -34,3 +34,9 @@ togit.sh
 htmlcov/
 setup.sql
 demo/db.sqlite3
+.venv/
+.tox/
+sandbox/db.sqlite3
+sandbox/media/
+sandbox/static/
+.audit-requirements.txt

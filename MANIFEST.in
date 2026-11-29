@@ -1,0 +1,4 @@
+include HISTORY.rst
+include LICENSE
+include README.rst
+recursive-include wagtail_django_admin *.html *.js *.css *.svg *.png *.po *.mo

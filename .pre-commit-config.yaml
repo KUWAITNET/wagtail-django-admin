@@ -1,0 +1,19 @@
+default_language_version:
+  python: python3
+repos:
+  # ruff from the project's .venv (`make install`): no separate hook downloads.
+  # Only staged files are checked/formatted; the codebase is not mass-reformatted.
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (real errors)
+        entry: uv run --frozen ruff check --select F,E9 --fix
+        language: system
+        types: [python]
+        exclude: /migrations/
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types: [python]
+        exclude: /migrations/
