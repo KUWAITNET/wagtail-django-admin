@@ -1,0 +1,149 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: wagtail-django-admin\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 11:29+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: KuwaitNET\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Wagtail Django admin"
+msgstr "إدارة Django في Wagtail"
+
+#, python-format
+msgid "Add %s"
+msgstr "إضافة %s"
+
+#, python-format
+msgid "Add a new %s"
+msgstr "إضافة %s جديد"
+
+msgid ""
+"Items must be selected in order to perform actions on them. No items have "
+"been changed."
+msgstr ""
+
+msgid "No action selected."
+msgstr "لم يتم اختيار أي إجراء."
+
+msgid "Database error"
+msgstr "خطأ في قاعدة البيانات"
+
+#, python-format
+msgid "%(total_count)s selected"
+msgid_plural "All %(total_count)s selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "0 of {cnt} selected"
+msgstr ""
+
+msgid "total_count"
+msgstr ""
+
+msgid "Django Dashboard"
+msgstr "لوحة تحكم Django"
+
+msgid "Filter by date"
+msgstr "تصفية حسب التاريخ"
+
+msgid "All years"
+msgstr "كل السنوات"
+
+#, python-format
+msgid ""
+"Deleting the selected %(objects_name)s would result in deleting related "
+"objects, but your account doesn't have permission to delete the following "
+"types of objects:"
+msgstr "حذف %(objects_name)s المحددة سيؤدي إلى حذف عناصر مرتبطة، لكن حسابك لا يملك صلاحية حذف أنواع العناصر التالية:"
+
+#, python-format
+msgid ""
+"Deleting the selected %(objects_name)s would require deleting the following "
+"protected related objects:"
+msgstr "حذف %(objects_name)s المحددة يتطلب حذف العناصر المحمية المرتبطة التالية:"
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the selected %(objects_name)s? All of the "
+"following objects and their related items will be deleted:"
+msgstr "هل أنت متأكد من حذف %(objects_name)s المحددة؟ سيتم حذف كل العناصر التالية والعناصر المرتبطة بها:"
+
+msgid "Objects"
+msgstr "العناصر"
+
+msgid "Yes, I’m sure"
+msgstr "نعم، أنا متأكد"
+
+msgid "No, take me back"
+msgstr "لا، عودة"
+
+#, python-format
+msgid ""
+"No %(name)s have been created yet. One of the following must be created "
+"before you can add any %(name)s:"
+msgstr "لم يتم إنشاء أي %(name)s بعد. يجب إنشاء أحد العناصر التالية قبل إضافة %(name)s:"
+
+#, python-format
+msgid "No %(name)s have been created yet."
+msgstr "لم يتم إنشاء أي %(name)s بعد."
+
+#, python-format
+msgid "Why not <a href=\"%(url)s\">add one</a>?"
+msgstr "لماذا لا <a href=\"%(url)s\">تضيف واحداً</a>؟"
+
+msgid "Run the selected action"
+msgstr "تنفيذ الإجراء المحدد"
+
+msgid "Go"
+msgstr "تنفيذ"
+
+msgid "Click here to select the objects across all pages"
+msgstr "اضغط هنا لاختيار العناصر في كل الصفحات"
+
+#, python-format
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "اختيار كل %(module_name)s (%(total_count)s)"
+
+msgid "Clear selection"
+msgstr "إلغاء الاختيار"
+
+msgid "Apply this action?"
+msgstr "تطبيق هذا الإجراء؟"
+
+msgid "Are you sure you want to apply this action on the selected lines?..."
+msgstr "هل أنت متأكد من تطبيق هذا الإجراء على الأسطر المحددة؟"
+
+msgid "Yes I am sure, please apply ..."
+msgstr "نعم، طبّق الإجراء"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+msgid "Select all"
+msgstr "اختيار الكل"
+
+#, python-format
+msgid "Sorry, there are no %(name)s matching your search parameters."
+msgstr "عذراً، لا يوجد %(name)s يطابق معايير البحث."
+
+msgid "Select this object for an action"
+msgstr "اختيار هذا العنصر لإجراء"
+
+msgid "Administration"
+msgstr "الإدارة"

@@ -1,0 +1,56 @@
+/* Wagtail page framing a Django admin page (frame.html). */
+
+.wagtail-django-admin-frame .content {
+  padding-bottom: 0;
+}
+
+.wda-frame {
+  position: relative;
+}
+
+.wda-frame__iframe {
+  display: block;
+  width: 100%;
+  /* Until the page reports its height, and as room for the admin's
+     calendar/clock popups on short pages. */
+  min-height: calc(100vh - 3.125rem);
+  border: 0;
+  background: var(--w-color-surface-page);
+}
+
+/* Thin progress bar while the first page loads. */
+.wda-frame::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: var(--w-color-secondary);
+  transform-origin: left;
+  animation: wda-frame-loading 1.2s ease-in-out infinite;
+  z-index: 1;
+}
+
+.wda-frame.wda-frame--loaded::before {
+  display: none;
+}
+
+@keyframes wda-frame-loading {
+  0% {
+    transform: scaleX(0);
+  }
+  50% {
+    transform: scaleX(0.6);
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wda-frame::before {
+    animation: none;
+    display: none;
+  }
+}

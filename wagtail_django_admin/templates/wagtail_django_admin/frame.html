@@ -1,0 +1,56 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n wagtailadmin_tags %}
+{% comment %}
+    A Django admin page shown inside the Wagtail admin.
+
+    The slim header (breadcrumbs) belongs to Wagtail; the iframe below it
+    shows the Django admin page without Django's own header, breadcrumbs or
+    sidebar. frame-parent.js keeps the browser URL, title and breadcrumbs in
+    sync with the page shown in the iframe.
+{% endcomment %}
+
+{% block titletag %}{{ title }}{% endblock %}
+
+{% block bodyclass %}wagtail-django-admin-frame{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% versioned_static 'wagtail_django_admin/css/frame.css' %}">
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% versioned_static 'wagtail_django_admin/js/frame-parent.js' %}" defer {% csp_nonce_attr %}></script>
+{% endblock %}
+
+{% block content %}
+    <div class="w-sticky w-top-0 w-z-header">
+        <header class="w-slim-header w-bg-surface-header w-border-b w-border-border-furniture w-px-0 w-py-0 w-mb-0 w-relative w-top-0 w-z-header sm:w-sticky w-min-h-slim-header">
+            <div class="w-flex w-flex-col sm:w-flex-row w-items-center w-justify-between">
+                <div class="w-pl-slim-header sm:w-pl-5 w-min-h-slim-header sm:w-pr-2 w-w-full w-flex-1 w-overflow-x-auto w-box-border">
+                    <div class="w-flex w-flex-1 w-items-center w-overflow-hidden" data-wda-breadcrumbs>
+                        <h1 class="w-sr-only" data-wda-title>{{ title }}</h1>
+                        {% breadcrumbs breadcrumbs_items is_expanded=True %}
+                    </div>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    {% comment %}Markup for breadcrumb items added by frame-parent.js.{% endcomment %}
+    <template data-wda-breadcrumbs-template>
+        {% breadcrumbs breadcrumb_template_items is_expanded=True %}
+    </template>
+
+    <div class="wda-frame"
+         data-wda-frame
+         data-admin-root="{{ admin_root }}"
+         data-frame-root="{{ frame_root }}"
+         data-login-url="{{ login_url }}"
+         data-loading-label="{% trans 'Loading…' %}">
+        <iframe class="wda-frame__iframe"
+                src="{{ iframe_src }}"
+                title="{{ title }}"
+                name="wagtail-django-admin"></iframe>
+    </div>
+{% endblock %}

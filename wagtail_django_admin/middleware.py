@@ -1,61 +1,149 @@
-import threading
-from django.utils.translation import activate, get_language
+from contextvars import ContextVar
+
 from django.conf import settings
-from django.urls import resolve
+from django.http import HttpResponseRedirect
+from django.urls import Resolver404, resolve
+from django.utils.cache import patch_vary_headers
 from django.utils.deprecation import MiddlewareMixin
+from django.utils.translation import activate
 from wagtail.users.models import UserProfile
+
+from . import settings as conf
+from .frame import to_frame_url
+
+_current_request = ContextVar("wagtail_django_admin_request", default=None)
 
 
 class WagtailDjangoAdminLanguageMiddleware(MiddlewareMixin):
+    """Use the URL's language in the Wagtail and Django admin areas.
+
+    With a language prefix (``/ar/...``) the language is activated and
+    stored as the user's Wagtail ``preferred_language``; without one, the
+    default ``LANGUAGE_CODE`` is used.
     """
-    Middleware to handle language switching in the wagtail-django-admin interface.
-    This middleware ensures that the correct language is activated for the admin interface.
-    """
-    _threadmap = {}
 
     @classmethod
     def get_current_request(cls):
-        return cls._threadmap[threading.get_ident()]
-    
-    def process_request(self, request):
-        self._threadmap[threading.get_ident()] = request
-        # Get the current language from the request
-        current_language = get_language()
-        
-        # Get the URL resolver for the request path
-        resolver_match = resolve(request.path)
-        request.resolver_match = resolver_match
-        view_name = resolver_match.view_name
-        
-        # Check if we're in the wagtail admin area
+        return _current_request.get()
 
-        if view_name in ["wagtailadmin_home", "wagtail_django_admin",] or view_name.startswith("admin:") or "_modeladmin_" in view_name or view_name.startswith("wagtail"):
-            # Get the language from the URL if present
-            path_parts = request.path.split('/')
-            if len(path_parts) > 2 and path_parts[1] in [lang[0] for lang in settings.LANGUAGES]:
-                # If language is in URL, activate it
-                lang = path_parts[1]
-                activate(lang)
-                # Update user profile if user is authenticated
-                if request.user.is_authenticated:
-                    user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
-                    user_profile.preferred_language = lang
-                    user_profile.save()
-            else:
-                # If no language in URL, use the default language
-                activate(settings.LANGUAGE_CODE)
-        
+    def process_request(self, request):
+        request._wagtail_django_admin_token = _current_request.set(request)
+        try:
+            resolver_match = resolve(request.path_info)
+        except Resolver404:
+            return None
+        view_name = resolver_match.view_name or ""
+        if not (
+            view_name in ("wagtailadmin_home", "wagtail_django_admin")
+            or view_name.startswith(("admin:", "wagtail"))
+            or "_modeladmin_" in view_name
+        ):
+            return None
+        path_parts = request.path_info.split("/")
+        languages = {code for code, _name in settings.LANGUAGES}
+        if len(path_parts) > 2 and path_parts[1] in languages:
+            lang = path_parts[1]
+            activate(lang)
+            request.LANGUAGE_CODE = lang
+            if request.user.is_authenticated:
+                profile = UserProfile.get_for_user(request.user)
+                if profile.preferred_language != lang:
+                    profile.preferred_language = lang
+                    profile.save(update_fields=["preferred_language"])
+        else:
+            activate(settings.LANGUAGE_CODE)
         return None
 
+    def _forget_request(self, request):
+        token = getattr(request, "_wagtail_django_admin_token", None)
+        if token is not None:
+            _current_request.reset(token)
+            del request._wagtail_django_admin_token
+
     def process_exception(self, request, exception):
-        try:
-            del self._threadmap[threading.get_ident()]
-        except KeyError:
-            pass
+        self._forget_request(request)
 
     def process_response(self, request, response):
-        try:
-            del self._threadmap[threading.get_ident()]
-        except KeyError:
-            pass
+        self._forget_request(request)
         return response
+
+
+# Django admin views that must keep working at top level (not inside Wagtail).
+TOP_LEVEL_URL_NAMES = {
+    "login",
+    "logout",
+    "password_change",
+    "password_change_done",
+    "jsi18n",
+    "autocomplete",
+    "view_on_site",
+}
+
+
+class WagtailDjangoAdminFrameMiddleware(MiddlewareMixin):
+    """Let the Django admin be framed by Wagtail, and send visitors there.
+
+    For responses of the Django admin site:
+
+    * allow same-origin framing (``X-Frame-Options: SAMEORIGIN`` and, unless
+      ``WAGTAIL_DJANGO_ADMIN_FRAME_ANCESTORS_CSP = False``, CSP
+      ``frame-ancestors 'self'``), whatever ``X_FRAME_OPTIONS`` says;
+    * redirect top-level page loads (typed URL, bookmark, "open in new tab")
+      to the same page inside Wagtail (``/<wagtail admin>/django/...``), for
+      users who can access the Wagtail admin. Popups, the login/logout pages
+      and non-GET requests are left alone. Disable with
+      ``WAGTAIL_DJANGO_ADMIN_REDIRECT_UNFRAMED = False``.
+
+    Place it after ``AuthenticationMiddleware`` (and ``LocaleMiddleware``).
+    """
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        match = request.resolver_match
+        if match is None or conf.admin_site().name not in match.namespaces:
+            return None
+        request._wagtail_django_admin_page = True
+        if self._should_redirect(request, match):
+            return HttpResponseRedirect(to_frame_url(request.get_full_path()))
+        return None
+
+    def _should_redirect(self, request, match):
+        if not conf.redirect_unframed() or request.method not in ("GET", "HEAD"):
+            return False
+        if match.url_name in TOP_LEVEL_URL_NAMES:
+            return False
+        # Only top-level navigations (Fetch Metadata); requests from an
+        # iframe say "iframe", popups opened by the admin carry _popup.
+        if request.headers.get("Sec-Fetch-Dest") != "document":
+            return False
+        if request.headers.get("Sec-Fetch-Mode") != "navigate":
+            return False
+        if "_popup" in request.GET or "_to_field" in request.GET:
+            return False
+        user = request.user
+        return user.is_authenticated and user.has_perm("wagtailadmin.access_admin")
+
+    def process_response(self, request, response):
+        if not getattr(request, "_wagtail_django_admin_page", False):
+            return response
+        response["X-Frame-Options"] = "SAMEORIGIN"
+        patch_vary_headers(response, ("Sec-Fetch-Dest",))
+        if conf.set_frame_ancestors_csp():
+            self._allow_same_origin_frame_ancestors(response)
+        return response
+
+    @staticmethod
+    def _allow_same_origin_frame_ancestors(response):
+        header = "Content-Security-Policy"
+        policy = response.get(header)
+        if policy is not None:
+            if "frame-ancestors" not in policy:
+                response[header] = policy.rstrip("; ") + "; frame-ancestors 'self'"
+            return
+        csp_config = getattr(response, "_csp_config", None)
+        if csp_config is None:
+            csp_config = getattr(settings, "SECURE_CSP", None)
+        if csp_config:
+            # Django's ContentSecurityPolicyMiddleware builds the header later.
+            response._csp_config = {"frame-ancestors": ["'self'"], **csp_config}
+        else:
+            response[header] = "frame-ancestors 'self'"

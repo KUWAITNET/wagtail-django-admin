@@ -1,0 +1,12 @@
+{% load i18n wagtail_admin_tags wagtail_django_admin_tags %}
+{% show_select_all as show_select_all %}
+<tr{{ row_attrs }}>
+    {% if show_select_all %}
+        <td class="action-checkbox">
+            <input type="checkbox" class="action-select" name="_selected_action" value="{{ obj.pk }}" aria-label="{% trans 'Select this object for an action' %}">
+        </td>
+    {% endif %}
+    {% for item in result %}
+        {% wda_result_row_value_display forloop.counter0 %}
+    {% endfor %}
+</tr>

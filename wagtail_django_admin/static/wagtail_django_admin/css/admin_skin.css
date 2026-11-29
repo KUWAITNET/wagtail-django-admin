@@ -1,0 +1,1394 @@
+/*
+ * Django admin in the Wagtail look.
+ *
+ * Loaded after Wagtail's core.css on Django admin pages (admin/base.html).
+ * Django's admin CSS is driven by CSS variables; they are mapped here to
+ * Wagtail's colour tokens, which Wagtail switches for the user's theme
+ * (.w-theme-light/-dark/-system), contrast and density. The variables are
+ * declared on <html>, the element that carries the theme classes, so they
+ * resolve with that theme.
+ */
+
+html.wda {
+  --primary: var(--w-color-primary);
+  --secondary: var(--w-color-secondary);
+  --accent: var(--w-color-secondary-100);
+  --primary-fg: var(--w-color-text-button);
+
+  --body-fg: var(--w-color-text-context);
+  --body-bg: var(--w-color-surface-page);
+  --body-quiet-color: var(--w-color-text-meta);
+  --body-medium-color: var(--w-color-text-label);
+  --body-loud-color: var(--w-color-text-label);
+
+  /* Django also uses the header colours for collapsed fieldsets and inline
+   * headings, so they map to Wagtail's (light) header surface; the
+   * standalone #header gets the sidebar colours explicitly below. */
+  --header-color: var(--w-color-text-label);
+  --header-branding-color: var(--w-color-text-label);
+  --header-bg: var(--w-color-surface-header);
+  --header-link-color: var(--w-color-text-label);
+
+  --breadcrumbs-fg: var(--w-color-text-meta);
+  --breadcrumbs-link-fg: var(--w-color-text-link-default);
+  --breadcrumbs-bg: var(--w-color-surface-header);
+
+  --link-fg: var(--w-color-text-link-default);
+  --link-hover-color: var(--w-color-text-link-hover);
+  --link-selected-fg: var(--w-color-text-link-hover);
+
+  --hairline-color: var(--w-color-border-furniture);
+  --border-color: var(--w-color-border-field-default);
+
+  --error-fg: var(--w-color-text-error);
+
+  --darkened-bg: var(--w-color-surface-header);
+  --selected-bg: color-mix(in srgb, var(--w-color-secondary) 14%, var(--w-color-surface-page));
+  --selected-row: color-mix(in srgb, var(--w-color-secondary) 10%, var(--w-color-surface-page));
+
+  --button-fg: var(--w-color-text-button);
+  --button-bg: var(--w-color-surface-button-default);
+  --button-hover-bg: var(--w-color-surface-button-hover);
+  --default-button-bg: var(--w-color-surface-button-default);
+  --default-button-hover-bg: var(--w-color-surface-button-hover);
+  --close-button-bg: var(--w-color-surface-button-inactive);
+  --close-button-hover-bg: var(--w-color-text-meta);
+  --delete-button-bg: var(--w-color-critical-200);
+  --delete-button-hover-bg: var(--w-color-surface-button-critical-hover);
+
+  --object-tools-fg: var(--w-color-text-button-outline-default);
+  --object-tools-bg: transparent;
+  --object-tools-hover-bg: var(--w-color-surface-button-outline-hover);
+
+  --font-family-primary: var(--w-font-sans);
+  --font-family-monospace: var(--w-font-mono);
+
+  --wda-radius: 0.3125rem;
+  --wda-density: var(--w-density-factor, 1);
+
+  background: var(--w-color-surface-page);
+  color-scheme: light;
+}
+
+html.wda.w-theme-dark {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html.wda.w-theme-system {
+    color-scheme: dark;
+  }
+}
+
+/* Wagtail's core.css styles some class names Django's admin also uses for
+ * other things: undo Wagtail's page-layout rules on them. ``.wrapper`` is
+ * Wagtail's full-height page wrapper (height: 100vh, sidebar padding) but
+ * Django's tabular inline table wrapper; inside a frame that grows with its
+ * content, 100vh would make the frame grow forever. */
+html.wda .wrapper {
+  height: auto;
+  padding-inline-start: 0;
+  transform: none;
+  transition: none;
+}
+
+html.wda body {
+  font-family: var(--w-font-sans);
+  font-size: 0.875rem;
+  color: var(--w-color-text-context);
+  background: var(--w-color-surface-page);
+}
+
+/* ---------------------------------------------------------------------------
+ * Inside the Wagtail frame: Wagtail draws the header, breadcrumbs and
+ * sidebar; the document grows with its content (the parent page scrolls).
+ * ------------------------------------------------------------------------- */
+
+html.wda-framed,
+html.wda-framed body {
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+html.wda-framed #container {
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+html.wda-framed #header,
+html.wda-framed #container > nav,
+html.wda-framed #nav-sidebar,
+html.wda-framed #toggle-nav-sidebar,
+html.wda-framed .skip-to-content-link,
+html.wda-framed #footer {
+  display: none;
+}
+
+html.wda-framed .main > #nav-sidebar + .content,
+html.wda-framed .main.shifted > #nav-sidebar + .content {
+  max-width: 100%;
+}
+
+html.wda-framed #content {
+  padding: calc(1.5rem * var(--wda-density)) clamp(1.25rem, 4vw, 5rem) 3rem;
+}
+
+/* Standalone pages (popups, login): a Wagtail-like dark header. */
+html.wda #header {
+  background: var(--w-color-surface-menus);
+  color: var(--w-color-text-label-menus-default);
+}
+
+html.wda #header a:link,
+html.wda #header a:visited,
+html.wda #logout-form button {
+  color: var(--w-color-text-label-menus-default);
+}
+
+html.wda #branding h1,
+html.wda #branding h1 a:link,
+html.wda #branding h1 a:visited {
+  color: var(--w-color-text-label-menus-active);
+}
+
+html.wda.popup #content,
+html.wda body.popup #content {
+  padding: 1.25rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * Typography and page header
+ * ------------------------------------------------------------------------- */
+
+html.wda #content h1 {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--w-color-text-label);
+  margin: 0 0 1rem;
+}
+
+html.wda #content h2 {
+  color: var(--w-color-text-label);
+}
+
+html.wda #content-start:focus {
+  outline: none;
+}
+
+html.wda .titles-and-tools {
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+html.wda .titles-and-tools h1 {
+  margin-bottom: 0;
+}
+
+html.wda a:link,
+html.wda a:visited {
+  color: var(--w-color-text-link-default);
+}
+
+html.wda a:hover,
+html.wda a:focus {
+  color: var(--w-color-text-link-hover);
+}
+
+html.wda :focus-visible {
+  outline: 3px solid var(--w-color-focus);
+  outline-offset: 2px;
+}
+
+html.wda .help,
+html.wda p.help,
+html.wda form p.help,
+html.wda div.help,
+html.wda form div.help,
+html.wda .quiet,
+html.wda .mini {
+  color: var(--w-color-text-meta);
+}
+
+html.wda .help,
+html.wda p.help,
+html.wda div.help {
+  font-size: 0.875rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------- */
+
+html.wda .button,
+html.wda input[type="submit"],
+html.wda input[type="button"],
+html.wda .submit-row input,
+html.wda a.button,
+html.wda button.button {
+  font-family: var(--w-font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: 2.625rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+  background: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: background-color 0.1s ease;
+}
+
+html.wda .button:hover,
+html.wda input[type="submit"]:hover,
+html.wda input[type="button"]:hover,
+html.wda .submit-row input:hover,
+html.wda a.button:hover {
+  background: var(--w-color-surface-button-hover);
+  color: var(--w-color-text-button);
+}
+
+html.wda .button.default,
+html.wda input[type="submit"].default,
+html.wda .submit-row input.default {
+  font-weight: 700;
+  background: var(--w-color-surface-button-default);
+}
+
+/* Secondary actions ("Save and add another", "Save and continue") */
+html.wda .submit-row input:not(.default) {
+  background: transparent;
+  color: var(--w-color-text-button-outline-default);
+  border-color: var(--w-color-border-button-outline-default);
+}
+
+html.wda .submit-row input:not(.default):hover {
+  background: var(--w-color-surface-button-outline-hover);
+  color: var(--w-color-text-button-outline-hover);
+  border-color: var(--w-color-border-button-outline-hover);
+}
+
+html.wda .submit-row {
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem;
+  margin: 1.5rem 0 0;
+  background: var(--w-color-surface-header);
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: var(--wda-radius);
+}
+
+html.wda .submit-row a.deletelink,
+html.wda a.deletelink:link,
+html.wda a.deletelink:visited {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.625rem;
+  padding: 0 1.25rem;
+  border-radius: 0.1875rem;
+  background: transparent;
+  border: 1px solid var(--w-color-critical-200);
+  color: var(--w-color-critical-200);
+  font-weight: 600;
+  height: auto;
+}
+
+html.wda .submit-row a.deletelink:hover,
+html.wda a.deletelink:hover {
+  background: var(--w-color-surface-button-critical-hover);
+  border-color: var(--w-color-surface-button-critical-hover);
+  color: var(--w-color-text-button);
+}
+
+html.wda .button.cancel-link,
+html.wda a.closelink:link,
+html.wda a.closelink:visited {
+  background: transparent;
+  color: var(--w-color-text-button-outline-default);
+  border: 1px solid var(--w-color-border-button-outline-default);
+  border-radius: 0.1875rem;
+  font-weight: 600;
+}
+
+/* Delete confirmation: "Yes, I'm sure" is destructive. */
+html.wda .delete-confirmation form input[type="submit"] {
+  background: var(--w-color-critical-200);
+}
+
+html.wda .delete-confirmation form input[type="submit"]:hover {
+  background: var(--w-color-surface-button-critical-hover);
+}
+
+/* Object tools ("History", "Add", "View on site") as Wagtail header buttons */
+html.wda .object-tools {
+  margin: 0;
+  gap: 0.5rem;
+}
+
+html.wda .object-tools a:link,
+html.wda .object-tools a:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.1875rem;
+  border: 1px solid var(--w-color-border-button-outline-default);
+  background: transparent;
+  color: var(--w-color-text-button-outline-default);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html.wda .object-tools a:hover,
+html.wda .object-tools a:focus {
+  background: var(--w-color-surface-button-outline-hover);
+  color: var(--w-color-text-button-outline-hover);
+}
+
+html.wda .object-tools a.addlink:link,
+html.wda .object-tools a.addlink:visited {
+  background: var(--w-color-surface-button-default);
+  border-color: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+  padding-inline-start: 1rem;
+}
+
+html.wda .object-tools a.addlink:hover {
+  background: var(--w-color-surface-button-hover);
+  color: var(--w-color-text-button);
+}
+
+html.wda .object-tools a.addlink::before,
+html.wda .object-tools a.viewsitelink::before {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Form fields
+ * ------------------------------------------------------------------------- */
+
+html.wda input[type="text"],
+html.wda input[type="password"],
+html.wda input[type="email"],
+html.wda input[type="url"],
+html.wda input[type="number"],
+html.wda input[type="tel"],
+html.wda input[type="search"],
+html.wda input[type="date"],
+html.wda input[type="time"],
+html.wda input[type="datetime-local"],
+html.wda textarea,
+html.wda select,
+html.wda .vTextField {
+  font-family: var(--w-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: calc(0.5rem * var(--wda-density)) 0.75rem;
+  color: var(--w-color-text-context);
+  background-color: var(--w-color-surface-field);
+  border: 1px solid var(--w-color-border-field-default);
+  border-radius: var(--wda-radius);
+  box-shadow: none;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Django's field widths (forms.css); the element+class selectors outrank
+ * the width reset above and Wagtail's width: 100%. */
+html.wda input.vTextField,
+html.wda input.vUUIDField {
+  width: 20em;
+}
+
+html.wda input.vURLField {
+  width: 30em;
+}
+
+html.wda textarea.vLargeTextField,
+html.wda textarea.vXMLLargeTextField {
+  width: 48em;
+}
+
+html.wda input.vIntegerField,
+html.wda input.vForeignKeyRawIdAdminField {
+  width: 6em;
+}
+
+html.wda input.vBigIntegerField {
+  width: 10em;
+}
+
+html.wda input.vDateField {
+  min-width: 8em;
+}
+
+html.wda input.vTimeField {
+  min-width: 6em;
+}
+
+html.wda input[type="file"] {
+  width: auto;
+  max-width: 100%;
+  padding: 0.375rem;
+}
+
+html.wda select {
+  height: auto;
+  min-width: 8rem;
+  padding-inline-end: 2.25rem;
+}
+
+html.wda select[multiple] {
+  padding: 0.25rem;
+  background-image: none;
+}
+
+html.wda input:hover,
+html.wda textarea:hover,
+html.wda select:hover {
+  border-color: var(--w-color-border-field-hover);
+}
+
+html.wda input:focus,
+html.wda textarea:focus,
+html.wda select:focus {
+  border-color: var(--w-color-border-field-hover);
+  outline: 3px solid var(--w-color-focus);
+  outline-offset: 0;
+}
+
+html.wda input[readonly],
+html.wda input:disabled,
+html.wda textarea:disabled,
+html.wda select:disabled {
+  background-color: var(--w-color-surface-field-inactive);
+  border-color: var(--w-color-border-field-inactive);
+}
+
+html.wda input[type="checkbox"],
+html.wda input[type="radio"] {
+  margin-block: 0;
+  margin-inline: 0 0.375rem;
+  vertical-align: middle;
+}
+
+html.wda input[type="file"] {
+  font-size: 0.875rem;
+}
+
+html.wda label {
+  color: var(--w-color-text-label);
+}
+
+html.wda .aligned label,
+html.wda form .aligned label {
+  font-weight: 600;
+  padding-top: calc(0.5rem * var(--wda-density));
+}
+
+html.wda .aligned .checkbox-row label,
+html.wda form .aligned .checkbox-row label,
+html.wda .aligned label.vCheckboxLabel {
+  padding-top: 0;
+}
+
+html.wda .required label,
+html.wda label.required {
+  font-weight: 700;
+}
+
+html.wda .form-row {
+  padding: calc(0.875rem * var(--wda-density)) 0.75rem;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+html.wda .readonly {
+  color: var(--w-color-text-context);
+}
+
+/* Errors */
+html.wda .errornote {
+  color: var(--w-color-text-error);
+  background: color-mix(in srgb, var(--w-color-critical-200) 12%, var(--w-color-surface-page));
+  border: 1px solid var(--w-color-critical-200);
+  border-inline-start-width: 0.3125rem;
+  border-radius: var(--wda-radius);
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+}
+
+html.wda ul.errorlist li,
+html.wda .errorlist li {
+  color: var(--w-color-text-error);
+  background: none;
+  font-weight: 600;
+  padding: 0;
+}
+
+html.wda .errors input,
+html.wda .errors select,
+html.wda .errors textarea,
+html.wda td ul.errorlist + input,
+html.wda ul.errorlist + input,
+html.wda ul.errorlist + select,
+html.wda ul.errorlist + textarea {
+  border-color: var(--w-color-critical-200);
+}
+
+/* ---------------------------------------------------------------------------
+ * Fieldsets / modules
+ * ------------------------------------------------------------------------- */
+
+html.wda .module {
+  background: transparent;
+  border: 0;
+  margin-bottom: 2rem;
+}
+
+html.wda .module h2,
+html.wda .module caption,
+html.wda .inline-group h2,
+html.wda fieldset.module > h2,
+html.wda .module summary h2 {
+  background: transparent;
+  color: var(--w-color-text-label);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: start;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+html.wda .module h2 a,
+html.wda .module caption a {
+  color: var(--w-color-text-link-default);
+}
+
+html.wda fieldset.module,
+html.wda fieldset {
+  border: 0;
+}
+
+/* Collapsible fieldsets / inlines (<details>): a Wagtail-like chevron. */
+html.wda details > summary {
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--w-color-text-label);
+}
+
+html.wda fieldset details > summary,
+html.wda .inline-group details > summary {
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+html.wda details > summary::-webkit-details-marker {
+  display: none;
+}
+
+html.wda details > summary::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-start: 0.25rem;
+  border-inline-end: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+/* Django draws its own arrow character on the changelist filters. */
+html.wda #changelist-filter details > summary::before,
+html.wda #changelist-filter details[open] > summary::before {
+  content: "";
+}
+
+html.wda[dir="rtl"] details > summary::before {
+  transform: rotate(45deg);
+}
+
+html.wda details[open] > summary::before {
+  transform: rotate(45deg) translate(-0.125rem, -0.125rem);
+}
+
+/* In RTL the logical borders mirror the chevron: rotate the other way. */
+html.wda[dir="rtl"] details[open] > summary::before {
+  transform: rotate(-45deg) translate(0.125rem, -0.125rem);
+}
+
+html.wda details > summary h2,
+html.wda .collapse summary .fieldset-heading,
+html.wda .collapse summary .inline-heading {
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding-inline: 0;
+  color: var(--w-color-text-label);
+}
+
+html.wda .inline-group h2.inline-heading,
+html.wda .inline-group .tabular fieldset.module h2 {
+  border: 0;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+  background: transparent;
+  color: var(--w-color-text-label);
+}
+
+html.wda details > summary:hover h2 {
+  color: var(--w-color-text-link-hover);
+}
+
+html.wda .inline-group .tabular tr.has_original td {
+  padding-top: 2rem;
+}
+
+/* The object label of an existing inline row sits above its fields. */
+html.wda .inline-group .tabular tr.has_original td.original,
+html.wda .inline-group .tabular tr td.original {
+  padding: 0.25rem 0 0;
+  width: 0;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+html.wda .inline-group .tabular td.original p {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--w-color-text-meta);
+  padding: 0.25rem 0.75rem;
+  height: auto;
+  margin: 0;
+}
+
+html.wda .inline-related h3 {
+  background: var(--w-color-surface-header);
+  color: var(--w-color-text-label);
+  border-bottom: 1px solid var(--w-color-border-furniture);
+  border-top: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+html.wda .inline-group .add-row,
+html.wda .inline-group tr.add-row td {
+  background: var(--w-color-surface-header);
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+/* ---------------------------------------------------------------------------
+ * Tables and the change list
+ * ------------------------------------------------------------------------- */
+
+html.wda table {
+  border-color: var(--w-color-border-furniture);
+}
+
+html.wda td,
+html.wda th {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  padding: calc(0.75rem * var(--wda-density)) 0.75rem;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+  color: var(--w-color-text-context);
+}
+
+html.wda thead th,
+html.wda tfoot td {
+  background: transparent;
+  color: var(--w-color-text-label);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+  border-top: 0;
+  border-bottom: 1px solid var(--w-color-border-furniture-more-contrast, var(--w-color-border-furniture));
+}
+
+html.wda thead th a:link,
+html.wda thead th a:visited {
+  color: var(--w-color-text-label);
+}
+
+html.wda thead th.sorted {
+  background: transparent;
+}
+
+html.wda thead th.sorted .text {
+  padding-inline-end: 2.5rem;
+}
+
+html.wda tr:nth-child(odd) td,
+html.wda tr:nth-child(even) td,
+html.wda .row1,
+html.wda .row2 {
+  background: transparent;
+}
+
+html.wda #result_list tbody tr:hover td,
+html.wda #result_list tbody tr:hover th {
+  background: var(--selected-row);
+}
+
+html.wda #result_list tr.selected td,
+html.wda #result_list tr.selected th {
+  background: var(--selected-bg);
+}
+
+html.wda #changelist .toplinks,
+html.wda #changelist .xfull {
+  border-color: var(--w-color-border-furniture);
+}
+
+html.wda #changelist #toolbar {
+  background: transparent;
+  border: 0;
+  padding: 0 0 1rem;
+  margin-bottom: 0;
+}
+
+html.wda #changelist #toolbar #changelist-search > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+html.wda #changelist #toolbar #changelist-search label {
+  display: flex;
+  margin-inline-end: -2.25rem;
+  padding-inline-start: 0.75rem;
+  position: relative;
+  z-index: 1;
+}
+
+html.wda #changelist #toolbar #changelist-search img {
+  width: 1rem;
+  height: 1rem;
+  opacity: 0.7;
+}
+
+html.wda #changelist #toolbar form #searchbar {
+  width: 24rem;
+  height: auto;
+  padding-inline-start: 2.25rem;
+}
+
+html.wda #changelist #toolbar form input[type="submit"] {
+  min-height: 0;
+  padding-block: calc(0.5rem * var(--wda-density));
+  background: transparent;
+  color: var(--w-color-text-button-outline-default);
+  border-color: var(--w-color-border-button-outline-default);
+}
+
+html.wda #changelist #toolbar form input[type="submit"]:hover {
+  background: var(--w-color-surface-button-outline-hover);
+}
+
+html.wda #changelist #toolbar .quiet {
+  margin: 0;
+}
+
+html.wda #changelist .actions {
+  background: var(--w-color-surface-header);
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: var(--wda-radius);
+  color: var(--w-color-text-context);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+html.wda #changelist .actions span.all,
+html.wda #changelist .actions span.action-counter,
+html.wda #changelist .actions span.clear,
+html.wda #changelist .actions span.question {
+  color: var(--w-color-text-meta);
+  font-size: 0.875rem;
+}
+
+html.wda #changelist .actions .button {
+  min-height: 2.25rem;
+  padding: 0.375rem 1rem;
+}
+
+html.wda #changelist .paginator {
+  border-top: 0;
+  background: transparent;
+  color: var(--w-color-text-meta);
+  padding-top: 1rem;
+}
+
+html.wda .paginator a:link,
+html.wda .paginator a:visited,
+html.wda .paginator .this-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.1875rem;
+  background: transparent;
+  color: var(--w-color-text-link-default);
+  font-weight: 600;
+}
+
+html.wda .paginator a:hover {
+  background: var(--w-color-surface-button-outline-hover);
+}
+
+html.wda .paginator .this-page,
+html.wda .paginator a[aria-current="page"]:link,
+html.wda .paginator a[aria-current="page"]:visited {
+  background: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+}
+
+html.wda .paginator ul {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.wda .paginator a.showall {
+  min-width: 0;
+}
+
+/* Date drill-down (date_hierarchy) as Wagtail outline pills */
+html.wda #changelist nav.toplinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+html.wda #changelist nav.toplinks #date-hierarchy-label {
+  font-weight: 700;
+  color: var(--w-color-text-label);
+  margin-inline-end: 0.25rem;
+}
+
+html.wda #changelist nav.toplinks a:link,
+html.wda #changelist nav.toplinks a:visited {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--w-color-border-button-outline-default);
+  border-radius: 0.1875rem;
+  color: var(--w-color-text-button-outline-default);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html.wda #changelist nav.toplinks a:hover {
+  background: var(--w-color-surface-button-outline-hover);
+}
+
+html.wda #changelist nav.toplinks a.date-back:link,
+html.wda #changelist nav.toplinks a.date-back:visited {
+  border-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+ * Messages (Wagtail markup, see admin/base.html)
+ * ------------------------------------------------------------------------- */
+
+html.wda .messages {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+/* Wagtail hides messages until its JS marks the page "ready" (and slides
+ * them in); Wagtail's JS does not run here, so show them with the same
+ * slide-in. */
+html.wda .messages ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+  top: 0;
+  animation: wda-messages-in 0.3s ease-out;
+}
+
+@keyframes wda-messages-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.wda .messages ul {
+    animation: none;
+  }
+}
+
+html.wda .messages li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem clamp(1.25rem, 4vw, 5rem);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--w-color-grey-800, #232323);
+  background: var(--w-color-info-50);
+  border-bottom: 1px solid var(--w-color-info-100);
+}
+
+html.wda .messages li.success {
+  background: var(--w-color-positive-50);
+  border-color: var(--w-color-positive-100);
+}
+
+html.wda .messages li.warning {
+  background: var(--w-color-warning-50);
+  border-color: var(--w-color-warning-100);
+}
+
+html.wda .messages li.error {
+  background: var(--w-color-critical-50);
+  border-color: var(--w-color-critical-200);
+}
+
+html.wda .messages li a:link,
+html.wda .messages li a:visited {
+  color: inherit;
+  text-decoration: underline;
+}
+
+html.wda .messages .messages-icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+html.wda .messages li.success .messages-icon {
+  color: var(--w-color-positive-100);
+}
+
+html.wda .messages li.warning .messages-icon {
+  color: var(--w-color-warning-100);
+}
+
+html.wda .messages li.error .messages-icon {
+  color: var(--w-color-critical-200);
+}
+
+html.wda .messages li.info .messages-icon,
+html.wda .messages li.debug .messages-icon {
+  color: var(--w-color-info-100);
+}
+
+/* Wagtail icons outside Wagtail's own markup: keep them 1em, never the
+ * 300x150 default size of an unsized SVG. */
+html.wda svg.icon {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------------------
+ * Widgets: calendar / clock / filter_horizontal / related object links
+ * ------------------------------------------------------------------------- */
+
+html.wda .calendarbox,
+html.wda .clockbox {
+  background: var(--w-color-surface-field);
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: var(--wda-radius);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.2);
+  color: var(--w-color-text-context);
+}
+
+html.wda .calendar caption,
+html.wda .calendarbox h2,
+html.wda .clockbox h2 {
+  background: var(--w-color-surface-header);
+  color: var(--w-color-text-label);
+}
+
+html.wda .calendar td,
+html.wda .calendar th {
+  padding: 0;
+  border: 0;
+}
+
+html.wda .calendar td a,
+html.wda .timelist a {
+  color: var(--w-color-text-link-default);
+  background: transparent;
+}
+
+html.wda .calendar td a:hover,
+html.wda .calendar td a:focus,
+html.wda .timelist a:hover {
+  background: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+}
+
+html.wda .calendar td.selected a {
+  background: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+}
+
+html.wda .calendar td.nonday {
+  background: transparent;
+}
+
+html.wda .calendar-shortcuts,
+html.wda .calendar-cancel {
+  background: var(--w-color-surface-header);
+  border-color: var(--w-color-border-furniture);
+}
+
+html.wda .selector-available h2,
+html.wda .selector-chosen h2,
+html.wda .selector-available-title,
+html.wda .selector-chosen-title {
+  border-radius: var(--wda-radius) var(--wda-radius) 0 0;
+}
+
+html.wda .selector-chosen h2,
+html.wda .selector-chosen-title {
+  background: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+}
+
+html.wda .selector-available h2,
+html.wda .selector-available-title {
+  background: var(--w-color-surface-header);
+  color: var(--w-color-text-label);
+}
+
+html.wda .selector .selector-filter {
+  background: var(--w-color-surface-field);
+  border-color: var(--w-color-border-furniture);
+  color: var(--w-color-text-meta);
+}
+
+html.wda .selector select {
+  border-color: var(--w-color-border-field-default);
+}
+
+html.wda .related-widget-wrapper-link {
+  opacity: 0.8;
+}
+
+/* Login page shown outside Wagtail (direct /django-admin/login/) */
+html.wda body.login {
+  background: var(--w-color-surface-page);
+}
+
+html.wda .login #container {
+  background: var(--w-color-surface-field);
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: var(--wda-radius);
+}
+
+
+/* RTL */
+html.wda[dir="rtl"] body {
+  direction: rtl;
+}
+
+/* ---------------------------------------------------------------------------
+ * Change list filters, in the look of Wagtail's listing filters: a panel of
+ * collapsible sections whose choices look like Wagtail radio buttons.
+ * ------------------------------------------------------------------------- */
+
+html.wda #changelist-filter {
+  background: var(--w-color-surface-page);
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: var(--wda-radius);
+  padding: 0;
+  overflow: hidden;
+  color: var(--w-color-text-context);
+}
+
+html.wda #changelist-filter h2 {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--w-color-text-label);
+  background: transparent;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html.wda #changelist-filter #changelist-filter-extra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+  font-size: 0.875rem;
+}
+
+html.wda #changelist-filter #changelist-filter-extra-actions h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+}
+
+html.wda #changelist-filter #changelist-filter-extra-actions a:link,
+html.wda #changelist-filter #changelist-filter-extra-actions a:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--w-color-border-button-outline-default);
+  border-radius: 0.1875rem;
+  background: transparent;
+  background-image: none;
+  color: var(--w-color-text-button-outline-default);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html.wda #changelist-filter #changelist-filter-extra-actions a:hover {
+  background: var(--w-color-surface-button-outline-hover);
+}
+
+html.wda #changelist-filter details {
+  border-bottom: 1px solid var(--w-color-border-furniture);
+  margin: 0;
+}
+
+html.wda #changelist-filter details:last-child {
+  border-bottom: 0;
+}
+
+html.wda #changelist-filter details > summary {
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  margin: 0;
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--w-color-text-label);
+}
+
+html.wda #changelist-filter details > summary:hover {
+  background: var(--w-color-surface-header);
+}
+
+html.wda #changelist-filter ul {
+  margin: 0;
+  padding: 0 1.25rem 0.875rem;
+  border: 0;
+  list-style: none;
+}
+
+html.wda #changelist-filter li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+html.wda #changelist-filter li a:link,
+html.wda #changelist-filter li a:visited {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.3125rem 0;
+  color: var(--w-color-text-context);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-decoration: none;
+  border: 0;
+}
+
+/* A radio button in Wagtail's form style before each choice. */
+html.wda #changelist-filter li a::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 100%;
+  border: 1px solid var(--w-color-border-field-default);
+  background: var(--w-color-surface-field);
+  box-sizing: border-box;
+  transition: border-color 0.1s ease;
+}
+
+html.wda #changelist-filter li a:hover,
+html.wda #changelist-filter li a:focus {
+  color: var(--w-color-text-link-hover);
+}
+
+html.wda #changelist-filter li a:hover::before {
+  border-color: var(--w-color-border-field-hover);
+}
+
+html.wda #changelist-filter li.selected {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+html.wda #changelist-filter li.selected a:link,
+html.wda #changelist-filter li.selected a:visited {
+  color: var(--w-color-text-label);
+  font-weight: 600;
+}
+
+html.wda #changelist-filter li.selected a::before {
+  border-color: var(--w-color-border-button-outline-default);
+  background: var(--w-color-border-button-outline-default);
+  box-shadow: inset 0 0 0 0.1875rem var(--w-color-surface-field);
+}
+
+/* Date range and other form filters inside the panel */
+html.wda #changelist-filter form,
+html.wda #changelist-filter .admindatefilter {
+  padding: 0 1.25rem 0.875rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * Dashboard (admin index): use the whole width. Django lays it out as a
+ * 600px-ish float with a 300px gutter for "Recent actions"; here the apps are
+ * a grid of cards and recent actions a side panel.
+ * ------------------------------------------------------------------------- */
+
+html.wda .dashboard #content.colMS {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 1.5rem 2rem;
+  align-items: start;
+  margin-left: 0;
+  margin-right: 0;
+  width: auto;
+}
+
+html.wda .dashboard #content > .titles-and-tools {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+html.wda .dashboard #content > br.clear {
+  display: none;
+}
+
+html.wda .dashboard #content-main {
+  float: none;
+  width: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+html.wda .dashboard #content-main .module,
+html.wda .dashboard #content-related {
+  margin: 0;
+  background: var(--w-color-surface-page);
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: var(--wda-radius);
+  overflow: hidden;
+}
+
+html.wda .dashboard .module table {
+  width: 100%;
+}
+
+html.wda .dashboard .module caption {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+html.wda .dashboard .module caption a:link,
+html.wda .dashboard .module caption a:visited {
+  color: var(--w-color-text-label);
+  font-weight: 700;
+}
+
+html.wda .dashboard .module th,
+html.wda .dashboard .module td {
+  padding: calc(0.625rem * var(--wda-density)) 1rem;
+  white-space: nowrap;
+}
+
+html.wda .dashboard .module tr:last-child th,
+html.wda .dashboard .module tr:last-child td {
+  border-bottom: 0;
+}
+
+html.wda .dashboard .module th a:link,
+html.wda .dashboard .module th a:visited {
+  color: var(--w-color-text-link-default);
+  font-weight: 600;
+}
+
+html.wda .dashboard #content-related {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0 0 0.75rem;
+}
+
+html.wda .dashboard #content-related .module {
+  margin: 0;
+  border: 0;
+}
+
+html.wda .dashboard #content-related h2 {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--w-color-text-label);
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+html.wda .dashboard #content-related h3 {
+  margin: 0;
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 0.875rem;
+  color: var(--w-color-text-meta);
+}
+
+html.wda .dashboard #content-related p,
+html.wda .dashboard #content-related ul.actionlist {
+  margin: 0;
+  padding: 0.25rem 1rem;
+}
+
+html.wda .dashboard ul.actionlist li {
+  padding-block: 0.375rem;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+html.wda .dashboard ul.actionlist li:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1024px) {
+  html.wda .dashboard #content.colMS {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

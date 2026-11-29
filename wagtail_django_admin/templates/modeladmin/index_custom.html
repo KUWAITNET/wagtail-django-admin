@@ -1,82 +1,63 @@
 {% extends 'modeladmin/index.html' %}
-{% load i18n static jet_tags modeladmin_tags wagtailadmin_tags %}
-{% block css %}
-  {{ block.super }}
-{% endblock %}
+{% load i18n static modeladmin_tags wagtailadmin_tags wagtail_django_admin_tags %}
+{% comment %}
+    modeladmin index with a second horizontal scrollbar above wide result
+    lists, and the row-selection column used by ActionDateFilterAdminMixin.
+{% endcomment %}
 
-{% block content %}
-  {% block header %}
-    {{ block.super }}
-  {% endblock %}
-  {% block content_main %}
-    {% comment %}Customized for just add a horizontal scroll to top of the result-list{% endcomment %}
-    <div>
-      <div class="row">
-        {% block content_cols %}
-          {% block filters %}
-            {{ block.super }}
-          {% endblock %}
-          <div id="top-horizontal-scroller-wrapper"
-            class="result-list {% if view.has_filters and all_count %}
-              col9
-            {% else %}
-              col12
-            {% endif %}">
-            <div id="top-horizontal-scroller"></div>
-          </div>
-          <div id="result-list-id"
-            class="result-list {% if view.has_filters and all_count %}
-              col9
-            {% else %}
-              col12
-            {% endif %}">
-            {% block result_list %}
-              {% if not all_count %}
-                <div class="nice-padding" style="margin-top:30px;">
-                  {% if no_valid_parents %}
-                    <p>
-                      {% blocktrans with view.verbose_name_plural as name %}No {{ name }} have been created yet. One of the following must be created before you can add any {{ name }}:{% endblocktrans %}
-                    </p>
-                    <ul>
-                      {% for type in required_parent_types %}
-                        <li>
-                          <b>{{ type|title }}</b>
-                        </li>
-                      {% endfor %}
-                    </ul>
-                  {% else %}
-                    <p>
-                      {% blocktrans with view.verbose_name_plural as name %}No {{ name }} have been created yet.{% endblocktrans %}
-                      {% if user_can_create %}
-                        {% blocktrans with view.create_url as url %}Why not <a href="{{ url }}">add one</a>?{% endblocktrans %}
-                      {% endif %}
-                    </p>
-                  {% endif %}
+{% block content_main %}
+    <div class="main-content wda-index">
+        <div class="row">
+            {% block content_cols %}
+                {% block filters %}
+                    {{ block.super }}
+                {% endblock %}
+                <div class="result-list {% if view.has_filters and all_count %}col9{% else %}col12{% endif %}">
+                    <div class="wda-top-scroller" data-wda-top-scroller aria-hidden="true"><div></div></div>
+                    <div class="wda-result-scroller" data-wda-result-scroller>
+                        {% block result_list %}
+                            {% if not all_count %}
+                                <div class="nice-padding w-mt-8">
+                                    {% if no_valid_parents %}
+                                        <p>{% blocktrans trimmed with view.verbose_name_plural as name %}No {{ name }} have been created yet. One of the following must be created before you can add any {{ name }}:{% endblocktrans %}</p>
+                                        <ul>
+                                            {% for type in required_parent_types %}<li><b>{{ type|title }}</b></li>{% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p>
+                                            {% blocktrans trimmed with view.verbose_name_plural as name %}No {{ name }} have been created yet.{% endblocktrans %}
+                                            {% if user_can_create %}
+                                                {% blocktrans trimmed with view.create_url as url %}Why not <a href="{{ url }}">add one</a>?{% endblocktrans %}
+                                            {% endif %}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                {% wda_result_list %}
+                            {% endif %}
+                        {% endblock %}
+                    </div>
                 </div>
-              {% else %}
-                {% result_list %}
-              {% endif %}
+                <script {% csp_nonce_attr %}>
+                    (function () {
+                        var top = document.querySelector('[data-wda-top-scroller]');
+                        var bottom = document.querySelector('[data-wda-result-scroller]');
+                        if (!top || !bottom) { return; }
+                        var spacer = top.firstElementChild;
+                        function sync() {
+                            spacer.style.width = bottom.scrollWidth + 'px';
+                            top.hidden = bottom.scrollWidth <= bottom.clientWidth;
+                        }
+                        top.addEventListener('scroll', function () { bottom.scrollLeft = top.scrollLeft; });
+                        bottom.addEventListener('scroll', function () { top.scrollLeft = bottom.scrollLeft; });
+                        window.addEventListener('resize', sync);
+                        sync();
+                    })();
+                </script>
+                {% block pagination %}
+                    {{ block.super }}
+                {% endblock %}
             {% endblock %}
-          </div>
-          <script nonce="{{ CSP_NONCE }}">
-            var scroller_wrapper1 = document.getElementById('top-horizontal-scroller-wrapper')
-            var scroller = document.getElementById('top-horizontal-scroller')
-            var table_scroller = document.getElementById('result-list-id')
-            let box = document.querySelector('.listing')
-            let width = box.offsetWidth
-            scroller.style.width = String(width) + 'px'
-            scroller_wrapper1.onscroll = function () {
-              table_scroller.scrollLeft = scroller_wrapper1.scrollLeft
-            }
-            table_scroller.onscroll = function () {
-              scroller_wrapper1.scrollLeft = table_scroller.scrollLeft
-            }
-          </script>
-          {% block pagination %}
-            {{ block.super }}
-          {% endblock %}
-        {% endblock %}
-      </div>
+        </div>
     </div>
-  {% endblock %}
 {% endblock %}

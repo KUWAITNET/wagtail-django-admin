@@ -1,0 +1,42 @@
+{% load i18n wagtailadmin_tags wagtail_admin_tags wagtail_django_admin_tags %}
+{% comment %}
+    modeladmin's result list with a row-selection column for actions
+    (ActionDateFilterAdminMixin). Used only by this library's index views.
+{% endcomment %}
+{% if results %}
+    {% show_select_all as show_select_all %}
+    <table id="result_list" class="listing full-width">
+        <thead>
+            <tr>
+                {% if show_select_all %}
+                    <th scope="col" class="action-checkbox-column">
+                        <input id="action-toggle" type="checkbox" aria-label="{% trans 'Select all' %}">
+                    </th>
+                {% endif %}
+                {% for header in result_headers %}
+                    <th scope="col" {{ header.class_attrib }}>
+                        {% if header.sortable %}
+                            <a href="{{ header.url_primary }}" class="w-inline-flex w-items-center w-gap-1">
+                                {{ header.text|capfirst }}
+                                {% if header.sorted %}
+                                    {% if header.ascending %}{% icon name="arrow-up" classname="w-w-4 w-h-4" %}{% else %}{% icon name="arrow-down" classname="w-w-4 w-h-4" %}{% endif %}
+                                {% endif %}
+                            </a>
+                        {% else %}
+                            {{ header.text|capfirst }}
+                        {% endif %}
+                    </th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+                {% wda_result_row_display forloop.counter0 %}
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="nice-padding no-search-results">
+        <p>{% blocktrans trimmed with view.verbose_name_plural as name %}Sorry, there are no {{ name }} matching your search parameters.{% endblocktrans %}</p>
+    </div>
+{% endif %}

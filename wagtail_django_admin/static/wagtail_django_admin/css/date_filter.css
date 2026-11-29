@@ -1,0 +1,135 @@
+/* modeladmin index views of ActionDateFilterAdminMixin (index_custom.html,
+ * index_date_filter.html, wagtail_actions.html). Loaded only there. */
+
+.wda-index .result-list {
+  overflow: hidden;
+}
+
+.wda-result-scroller,
+.wda-top-scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.wda-top-scroller > div {
+  height: 1px;
+}
+
+.wda-index .listing.full-width {
+  margin-bottom: 0;
+}
+
+.wda-index .listing .actions {
+  visibility: visible;
+}
+
+.wda-index .listing td,
+.wda-index .listing th {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.wda-index .action-checkbox-column,
+.wda-index td.action-checkbox {
+  width: 2.5rem;
+}
+
+/* Date drill-down links */
+.wda-date-filter__links {
+  margin-block: 1rem;
+}
+
+.wda-date-filter .toplinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wda-date-filter .toplinks a,
+.wda-date-filter .toplinks span {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.1875rem;
+  border: 1px solid var(--w-color-border-button-outline-default);
+  color: var(--w-color-text-button-outline-default);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wda-date-filter .toplinks a:hover {
+  background: var(--w-color-surface-button-outline-hover);
+}
+
+.wda-date-filter .toplinks span {
+  border-color: transparent;
+  color: var(--w-color-text-label);
+}
+
+/* Action bar */
+.wda-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--w-color-surface-header);
+  border: 1px solid var(--w-color-border-furniture);
+  border-radius: 0.3125rem;
+}
+
+.wda-actions select {
+  width: auto;
+  min-width: 14rem;
+}
+
+.wda-actions .action-counter,
+.wda-actions .all,
+.wda-actions .question,
+.wda-actions .clear {
+  color: var(--w-color-text-meta);
+  font-size: 0.875rem;
+}
+
+.wda-actions .hidden {
+  display: none;
+}
+
+/* Wagtail colours a selected listing row with the full brand colour;
+ * keep it subtle like Django admin's selected rows. */
+.wda-index .listing tr.selected,
+.wda-index .listing tr.selected td {
+  background: color-mix(in srgb, var(--w-color-secondary) 14%, var(--w-color-surface-page));
+  color: inherit;
+}
+
+/* Confirmation dialog */
+.wda-confirm-dialog {
+  max-width: 32rem;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.3125rem;
+  background: var(--w-color-surface-page);
+  color: var(--w-color-text-context);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.35);
+}
+
+.wda-confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.wda-confirm-dialog h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.wda-confirm-dialog__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}

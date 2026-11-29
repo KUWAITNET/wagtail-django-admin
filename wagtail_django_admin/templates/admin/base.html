@@ -1,142 +1,72 @@
-{% extends "wagtailadmin/base.html" %}
-{% load i18n static jet_tags wagtail_admin_tags %}
-{% load wagtailadmin_tags wagtailcore_tags %}
+{% extends "admin/base.html" %}
+{% load i18n static wagtailadmin_tags wagtail_django_admin_tags %}
+{% comment %}
+    Django admin pages in the Wagtail look.
 
-{% jet_get_current_version as JET_VERSION %}
-{% get_current_language as LANGUAGE_CODE %}
+    Extends Django's own admin/base.html (Django resolves the same name to
+    the next template in the loader chain), so the admin keeps its markup,
+    JavaScript and behaviour; only the look changes:
 
-{% block extra_css %}
-    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+    * Wagtail's core.css plus admin_skin.css, which maps Django's admin CSS
+      variables to Wagtail's colour tokens, so pages follow the user's
+      Wagtail theme (light / dark / system), contrast and density;
+    * Wagtail-style messages and icons;
+    * inside the Wagtail frame (html.wda-framed) Django's header,
+      breadcrumbs and sidebar are hidden: Wagtail shows its own.
 
-    <link rel="stylesheet" type="text/css" href="{% static "jet/css/vendor.css" as url %}{{ url|jet_append_version }}" />
-    <link rel="stylesheet" type="text/css" href="{% static "jet/css/icons/style.css" as url %}{{ url|jet_append_version }}" />
-    <link rel="stylesheet" type="text/css" href="{% static "jet/css/themes/default/base.css" as url %}{{ url|jet_append_version }}" class="base-stylesheet" />
-    <link rel="stylesheet" type="text/css" href="{% static "jet/css/themes/default/select2.theme.css" as url %}{{ url|jet_append_version }}" class="select2-stylesheet" />
-    <link rel="stylesheet" type="text/css" href="{% static "jet/css/themes/default/jquery-ui.theme.css" as url %}{{ url|jet_append_version }}" class="jquery-ui-stylesheet" />
+    Projects can still override this template and extend it.
+{% endcomment %}
 
-    {% block extrastyle %}{% endblock %}
-    <link rel="stylesheet" type="text/css" href="{% static "wagtail_django_admin/css/wagtail_django_admin.css" %}" />
-    {% if LANGUAGE_BIDI %}<link rel="stylesheet" type="text/css" href="{% block stylesheet_rtl %}{% static "admin/css/rtl.css" %}{% endblock %}" />{% endif %}
-    {% if LANGUAGE_BIDI %}<link rel="stylesheet" type="text/css" href="{% static "wagtail_django_admin/css/rtl.css" %}" />{% endif %}
+{% block dark-mode-vars %}{% comment %}Wagtail's theme applies instead of Django's.{% endcomment %}{% endblock %}
 
-{% endblock extra_css %}
-
-{% block js %}
-    {{ block.super }}
-    <script type="text/javascript" src="{% url 'wagtail_django_admin:jsi18n' %}"></script>
-    <script src="{% static 'admin/js/jquery.min.js' %}"></script>
-    <script src="{% static "admin/js/jquery.init.js" as url %}{{ url|jet_append_version }}"></script>
-    <script src="{% static "jet/js/bundle.min.js" as url %}{{ url|jet_append_version }}"></script>
-
-    {% block extrahead %}{% endblock %}
-    {% block blockbots %}<meta name="robots" content="NONE,NOARCHIVE" />{% endblock %}
-    {% block javascripts %} {% endblock %} 
-{% endblock js %}
-
-{% block furniture %}
-    {% if not is_popup %}
-        {% slim_sidebar_enabled as slim_sidebar_enabled %}
-        <template data-wagtail-sidebar-branding-logo>{% block branding_logo %}{% endblock %}</template>
-        {% if slim_sidebar_enabled %}
-            {% sidebar_props_respect_lang %}
-            <aside id="wagtail-sidebar" data-wagtail-sidebar></aside>
-        {% else %}
-            {% old_wagtail_menu %}
-        {% endif %}
-    {% else %}
-    <style>
-        .wrapper {
-            padding-left: 0px ! important;
-        }
-    </style>
-    {% endif %}
-    <!-- Container -->
-    <div id="container">
-        {% if not is_popup %}
-            <div id="header">
-                <div id="branding">
-                    <span id="branding-menu" class="sidebar-header-menu-icon icon-menu sidebar-toggle"></span>
-                    <span id="branding-pin" class="sidebar-link-icon icon-pin sidebar-pin"></span>
-                    {% block branding %}{% endblock %}
-                </div>
-                {% block usertools %}
-                
-                {% endblock %}
-            </div>
-            <!-- END Header -->
-            {% block breadcrumbs %}
-            <div class="breadcrumbs">
-                <a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
-                {% if title %} &rsaquo; {{ title }}{% endif %}
-            </div>
-            {% endblock %}
-            <div class="related-popup-container scrollable">
-                <a href="#" class="related-popup-back">
-                    <span class="related-popup-back-icon icon-arrow-left"></span>
-                    <span class="related-popup-back-label">{% trans "back" %}</span>
-                </a>
-                <span class="icon-refresh loading-indicator"></span>
-            </div>
-        {% endif %}
-        {% block messages %}
-            {% if messages %}
-            <ul class="messagelist">{% for message in messages %}
-            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message|capfirst }}</li>
-            {% endfor %}</ul>
-            {% endif %}
-        {% endblock messages %}
-        <!-- Content -->
-        <div id="content" class="{% block coltype %}colM{% endblock %}">
-            {% block pretitle %}{% endblock %}
-            {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
-            {% block content %}
-            {% block object-tools %}{% endblock %}
-            {{ content }}
-            {% endblock %}
-            {% block sidebar %}{% endblock %}
-            <br class="clear" />
-        </div>
-        <!-- END Content -->
-
-        {% block footer %}<div id="footer"></div>{% endblock %}
-        {% jet_delete_confirmation_context as delete_confirmation_context %}
-        {{ delete_confirmation_context }}
-        {% jet_change_form_sibling_links_enabled as show_siblings %}
-        {% if change and show_siblings %}
-            <div class="changeform-navigation">
-                {% spaceless %}
-                    {% jet_previous_object as sibling %}
-                    <a{% if sibling.url %} href="{{ sibling.url }}"{% endif %} class="changeform-navigation-button segmented-button left{% if not sibling %} disabled{% endif %}" title="{{ sibling.label }}">
-                        <span class="changeform-navigation-button-icon left icon-arrow-left"></span>
-                        <span class="changeform-navigation-button-label">
-                            {% if sibling %}
-                                {{ sibling.label }}
-                            {% else %}
-                                ---
-                            {% endif %}
-                        </span>
-                    </a>
-                    {% jet_next_object as sibling %}
-                    <a{% if sibling.url %} href="{{ sibling.url }}"{% endif %} class="changeform-navigation-button segmented-button right{% if not sibling %} disabled{% endif %}" title="{{ sibling.label }}">
-                        <span class="changeform-navigation-button-icon right icon-arrow-right"></span>
-                        <span class="changeform-navigation-button-label">
-                            {% if sibling %}
-                                {{ sibling.label }}
-                            {% else %}
-                                ---
-                            {% endif %}
-                        </span>
-                    </a>
-                {% endspaceless %}
-            </div>
-        {% endif %}
-    </div>
-    <!-- END Container -->
-    <script src="{% static 'wagtail_django_admin/js/cookie-js.js' %}"></script>
-    <script nonce="{{ CSP_NONCE }}">
-        var cookieName = "django_language";
-        Cookie.set(cookieName, "{{ LANGUAGE_CODE }}", { expires: 10 });
+{% block extrahead %}
+    {% admin_theme_classname as wagtail_theme_classes %}
+    <script {% csp_nonce_attr %}>
+        (function (classList) {
+            classList.add.apply(classList, "{{ wagtail_theme_classes|escapejs }}".split(" ").concat(["wda"]));
+            if (window.top !== window.self) {
+                classList.add("wda-framed");
+            }
+        })(document.documentElement.classList);
     </script>
-{% endblock furniture %}
-{% block custom_page_js %}{% endblock %}
+    <meta name="color-scheme" content="{% admin_theme_color_scheme %}">
+    <link rel="stylesheet" href="{% versioned_static 'wagtailadmin/css/core.css' %}" {% csp_nonce_attr %}>
+    <link rel="stylesheet" href="{% versioned_static 'wagtail_django_admin/css/admin_skin.css' %}" {% csp_nonce_attr %}>
+    {% wagtail_django_admin_frame_config %}
+    <script src="{% versioned_static 'wagtail_django_admin/js/frame-child.js' %}" defer {% csp_nonce_attr %}></script>
+    {{ block.super }}
+{% endblock %}
+
+{% block content_title %}
+    {% wagtail_django_admin_dashboard_title as dashboard_title %}
+    {% if dashboard_title %}<h1>{{ dashboard_title }}</h1>{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+
+{% block messages %}
+    {% if messages %}
+        <div class="messages" role="status">
+            <ul>
+                {% for message in messages %}
+                    {% message_level_tag message as level_tag %}
+                    <li class="{% message_tags message %}">
+                        {% if level_tag == "error" or level_tag == "warning" %}
+                            {% icon name="warning" classname="messages-icon" %}
+                        {% elif level_tag == "success" %}
+                            {% icon name="success" classname="messages-icon" %}
+                        {% else %}
+                            {% icon name="info-circle" classname="messages-icon" %}
+                        {% endif %}
+                        {{ message|capfirst }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+{% endblock messages %}
+
+{% block extrabody %}
+    {% comment %}Wagtail's SVG icon sprite, used by the {% icon %} tag.{% endcomment %}
+    <div data-sprite></div>
+    <script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}" {% csp_nonce_attr %}></script>
+    {{ block.super }}
+{% endblock extrabody %}

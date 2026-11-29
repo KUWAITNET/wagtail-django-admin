@@ -1,6 +1,5 @@
 from collections import OrderedDict
 
-from django import VERSION
 from django.conf import settings
 from django.apps import apps
 from django.contrib.auth.models import Permission
@@ -9,7 +8,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.forms import SelectMultiple
 from django.template.loader import get_template
 from django.utils.encoding import force_str
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from .settings import (
     EXCLUDE_FUNCTION,
     EXCLUDE_APPS,
@@ -164,7 +163,7 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
 
             if app.models:
                 apps_available[app.label] = app_dict
-        VERSION = (2, 1, 0)
+        VERSION = (2, 1, 0)  # noqa: N806 - every supported Django has view perms
         old_django_has_view_perm = (
             True if "admin_view_permission" in settings.INSTALLED_APPS else False
         )
@@ -191,7 +190,7 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
             "django_supports_view_permissions": VERSION >= (2, 1, 0)
             or old_django_has_view_perm,
         }
-        body = get_template(TEMPLATE).render(request_context).encode("utf-8")
+        body = get_template(TEMPLATE).render(request_context)
         self.managed_perms = excluded_perms
         if reminder_perms:
             self.hide_original = False
@@ -209,7 +208,5 @@ class TabularPermissionsWidget(FilteredSelectMultiple):
         renderer = None
         output = original_class.render(name, value, attrs, renderer)
 
-        initial = mark_safe("".join(output))
-        response = " <hr/>".join([force_str(body), force_str(initial)])
-        # response = force_text(body)
-        return mark_safe(response)
+        # Both parts are rendered by Django (autoescaped template and widget).
+        return format_html("{} <hr/>{}", body, output)
