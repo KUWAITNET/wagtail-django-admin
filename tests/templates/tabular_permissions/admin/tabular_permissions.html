@@ -1,0 +1,2 @@
+{% comment %}Minimal stand-in for django-tabular-permissions' template.{% endcomment %}
+<table class="tabular-permissions">{% for label, app in apps_available.items %}<tr><th>{{ app.verbose_name }}</th></tr>{% endfor %}</table>
