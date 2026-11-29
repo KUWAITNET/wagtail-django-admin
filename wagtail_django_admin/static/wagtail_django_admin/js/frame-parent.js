@@ -129,6 +129,30 @@
     root.classList.add('wda-frame--loaded');
   }
 
+  // Tell the framed page how much of the screen it has, so short pages can
+  // fill it (e.g. keep a change list's pagination at the bottom). A fixed
+  // pixel value, never the frame's own height, so it cannot feed back.
+  function sendViewport() {
+    if (!iframe.contentWindow) {
+      return;
+    }
+    var scroller = document.getElementById('main') || document.documentElement;
+    var frameBox = iframe.getBoundingClientRect();
+    var top = frameBox.top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    // Space the page keeps below the frame (Wagtail's bottom padding).
+    var content = iframe.closest('.content');
+    var below = content ? parseFloat(window.getComputedStyle(content).paddingBottom) || 0 : 0;
+    var height = Math.max(0, Math.floor(scroller.clientHeight - top - below));
+    // Every framed page is at least as tall as the visible area (room for
+    // the admin's date/time pickers on short pages), never more.
+    iframe.style.minHeight = height + 'px';
+    iframe.contentWindow.postMessage(
+      { source: SOURCE, type: 'viewport', height: height },
+      window.location.origin,
+    );
+  }
+  window.addEventListener('resize', sendViewport);
+
   window.addEventListener('message', function (event) {
     if (event.origin !== window.location.origin || event.source !== iframe.contentWindow) {
       return;
@@ -139,6 +163,7 @@
     }
     if (data.type === 'navigated') {
       onNavigated(data);
+      sendViewport();
     } else if (data.type === 'resize' && typeof data.height === 'number') {
       iframe.style.height = Math.max(0, Math.ceil(data.height)) + 'px';
     } else if (data.type === 'login') {

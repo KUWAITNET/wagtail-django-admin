@@ -1,9 +1,11 @@
 from urllib.parse import urlencode
 
 from django.urls import path, re_path, reverse
+from django.utils.html import format_html
 from django.utils.translation import get_language
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
+from wagtail.admin.staticfiles import versioned_static
 from wagtail.admin.ui.sidebar import LinkMenuItem as LinkMenuItemComponent
 
 from . import settings as conf
@@ -60,4 +62,13 @@ class LanguageSwitchMenuItem(MenuItem):
 def register_language_switch_menu_item():
     return LanguageSwitchMenuItem(
         "", "", name="wagtail-django-admin-language", icon_name="globe", order=99999
+    )
+
+
+@hooks.register("insert_global_admin_css")
+def global_admin_css():
+    """Listing layout tweaks for Wagtail's own pages (pagination at the bottom)."""
+    return format_html(
+        '<link rel="stylesheet" href="{}">',
+        versioned_static("wagtail_django_admin/css/wagtail_admin.css"),
     )

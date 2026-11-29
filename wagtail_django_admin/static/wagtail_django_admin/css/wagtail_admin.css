@@ -1,0 +1,68 @@
+/*
+ * Wagtail admin listing pages: keep the pagination at the bottom of the
+ * screen when the list is short or empty (after the list when it is long).
+ *
+ * Wagtail's content area is already at least as tall as the screen; the
+ * elements between it and the pagination become growing flex columns and
+ * the pagination takes the remaining space above it. Only pages whose
+ * listing has a pagination are affected.
+ */
+
+/* Generic Wagtail listings: .content > #listing-results > [form|div] > nav */
+#main > .content:has(> #listing-results nav.pagination) {
+  display: flex;
+  flex-direction: column;
+}
+
+#main > .content > #listing-results:has(nav.pagination) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#main > .content > #listing-results > :has(> nav.pagination) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#main > .content > #listing-results nav.pagination {
+  margin-top: auto;
+}
+
+/* modeladmin index views: .content > [form > ...] .main-content > .row */
+#main > .content:has(.main-content nav.pagination) {
+  display: flex;
+  flex-direction: column;
+}
+
+#main > .content :has(.main-content nav.pagination),
+#main > .content .main-content:has(nav.pagination) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The row holds the filter and result columns, then the pagination: wrap
+ * the pagination onto its own line and send that line to the bottom. */
+#main > .content .main-content > .row:has(> * > nav.pagination) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: space-between;
+}
+
+#main > .content .main-content > .row > :has(> nav.pagination) {
+  flex: 0 0 100%;
+}
+
+/* Flex containers stop vertical margins from collapsing; keep the page above
+ * the list exactly where stock Wagtail puts it. */
+#main > .content #refresh-on-search:has(nav.pagination) > .wda-date-filter__links:first-child,
+#main > .content #changelist-form:has(nav.pagination) .wda-actions {
+  margin-top: 0;
+}
+
+#main > .content .main-content > .row > :has(> nav.pagination) > nav.pagination {
+  margin-top: 0;
+}

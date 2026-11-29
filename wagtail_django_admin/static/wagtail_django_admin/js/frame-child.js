@@ -108,9 +108,28 @@
     );
   }
 
+  // Short change lists: push the footer (pagination, list-edit Save) to the
+  // bottom of the visible area, like a Wagtail listing. The space is added
+  // above the footer only when the page is shorter than the screen.
+  var viewportHeight = 0;
+  var footerGap = 0;
+  function fillViewport() {
+    var footer = document.querySelector('#changelist .changelist-footer, #changelist .paginator');
+    if (!footer || !viewportHeight) {
+      return;
+    }
+    var natural = contentHeight() - footerGap;
+    var gap = Math.max(0, Math.floor(viewportHeight - natural));
+    if (gap !== footerGap) {
+      footerGap = gap;
+      footer.style.marginTop = gap ? gap + 'px' : '';
+    }
+  }
+
   var lastHeight = 0;
   var growth = [];
   function reportHeight() {
+    fillViewport();
     var height = contentHeight();
     if (height > lastHeight && lastHeight) {
       // An element sized in viewport units (vh) grows with the frame, which
@@ -191,6 +210,23 @@
       event.preventDefault();
       leaveFrame(toFrameUrl(url));
     }
+  });
+
+  // The parent says how much of the screen the frame has (see frame-parent.js).
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (
+      event.origin !== window.location.origin ||
+      event.source !== parentWindow ||
+      !data ||
+      data.source !== SOURCE ||
+      data.type !== 'viewport' ||
+      typeof data.height !== 'number'
+    ) {
+      return;
+    }
+    viewportHeight = data.height;
+    fillViewport();
   });
 
   // Django's logout form submits to the admin; log out of the whole window.

@@ -132,7 +132,22 @@ html.wda-framed .main.shifted > #nav-sidebar + .content {
 }
 
 html.wda-framed #content {
-  padding: calc(1.5rem * var(--wda-density)) clamp(1.25rem, 4vw, 5rem) 3rem;
+  display: flow-root; /* contains floats; the <br class="clear"> is not needed */
+  padding: calc(1.5rem * var(--wda-density)) clamp(1.25rem, 4vw, 5rem) 3.4rem;
+}
+
+/* Bottom spacing like a Wagtail page: Django's main element also matches
+ * Wagtail's .content (bottom padding), and the change list has a margin. */
+html.wda-framed .main > .content {
+  padding-bottom: 0;
+}
+
+html.wda-framed #content > br.clear {
+  display: none;
+}
+
+html.wda-framed #content #changelist {
+  margin-bottom: 0;
 }
 
 /* Django's light/dark toggle: the Wagtail account theme applies instead
@@ -1406,4 +1421,31 @@ html.wda .dashboard ul.actionlist li:last-child {
   html.wda .dashboard #content.colMS {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Change list footer (pagination, list-edit Save) at the bottom of the
+ * results column, level with the end of the filters panel; frame-child.js
+ * adds space above it when the whole page is shorter than the screen. */
+html.wda #changelist .changelist-form-container {
+  align-items: stretch;
+}
+
+html.wda #changelist .changelist-form-container > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.wda #changelist .changelist-form-container > div > #changelist-form {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+html.wda #changelist #changelist-form > .changelist-footer {
+  margin-top: auto;
+}
+
+html.wda #changelist .changelist-form-container > #changelist-filter {
+  align-self: flex-start;
 }

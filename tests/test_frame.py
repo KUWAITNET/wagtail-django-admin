@@ -172,3 +172,8 @@ def test_admin_page_config_for_frame_child(admin_client):
     assert "frame-child.js" in html
     assert "admin_skin.css" in html
     assert "dark_mode.css" not in html  # Wagtail's theme replaces Django's
+
+
+def test_wagtail_pages_get_the_listing_layout_stylesheet(admin_client):
+    for url in ("/en/cms/users/", "/en/cms/pages/", "/en/cms/orders/order/"):
+        assert "wagtail_django_admin/css/wagtail_admin.css" in admin_client.get(url).content.decode()

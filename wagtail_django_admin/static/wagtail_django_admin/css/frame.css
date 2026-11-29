@@ -35,6 +35,11 @@
   display: none;
 }
 
+/* Once loaded, the page fills the visible height itself (frame-child.js). */
+.wda-frame.wda-frame--loaded .wda-frame__iframe {
+  min-height: 0;
+}
+
 @keyframes wda-frame-loading {
   0% {
     transform: scaleX(0);
