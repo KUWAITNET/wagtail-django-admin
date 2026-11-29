@@ -14,31 +14,49 @@ from .frame import to_frame_url
 _current_request = ContextVar("wagtail_django_admin_request", default=None)
 
 
-class WagtailDjangoAdminLanguageMiddleware(MiddlewareMixin):
+class WagtailDjangoAdminLanguageMiddleware:
     """Use the URL's language in the Wagtail and Django admin areas.
 
     With a language prefix (``/ar/...``) the language is activated and
     stored as the user's Wagtail ``preferred_language``; without one, the
     default ``LANGUAGE_CODE`` is used.
+
+    The current request is available to helpers through
+    ``get_current_request()`` while the request is handled. This is a
+    single-call middleware so that, under ASGI, the request is set and reset
+    in the same context.
     """
+
+    sync_capable = True
+    async_capable = False
+
+    def __init__(self, get_response):
+        self.get_response = get_response
 
     @classmethod
     def get_current_request(cls):
         return _current_request.get()
 
+    def __call__(self, request):
+        token = _current_request.set(request)
+        try:
+            self.process_request(request)
+            return self.get_response(request)
+        finally:
+            _current_request.reset(token)
+
     def process_request(self, request):
-        request._wagtail_django_admin_token = _current_request.set(request)
         try:
             resolver_match = resolve(request.path_info)
         except Resolver404:
-            return None
+            return
         view_name = resolver_match.view_name or ""
         if not (
             view_name in ("wagtailadmin_home", "wagtail_django_admin")
             or view_name.startswith(("admin:", "wagtail"))
             or "_modeladmin_" in view_name
         ):
-            return None
+            return
         path_parts = request.path_info.split("/")
         languages = {code for code, _name in settings.LANGUAGES}
         if len(path_parts) > 2 and path_parts[1] in languages:
@@ -52,20 +70,6 @@ class WagtailDjangoAdminLanguageMiddleware(MiddlewareMixin):
                     profile.save(update_fields=["preferred_language"])
         else:
             activate(settings.LANGUAGE_CODE)
-        return None
-
-    def _forget_request(self, request):
-        token = getattr(request, "_wagtail_django_admin_token", None)
-        if token is not None:
-            _current_request.reset(token)
-            del request._wagtail_django_admin_token
-
-    def process_exception(self, request, exception):
-        self._forget_request(request)
-
-    def process_response(self, request, response):
-        self._forget_request(request)
-        return response
 
 
 # Django admin views that must keep working at top level (not inside Wagtail).
