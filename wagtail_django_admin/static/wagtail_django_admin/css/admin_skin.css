@@ -135,6 +135,13 @@ html.wda-framed #content {
   padding: calc(1.5rem * var(--wda-density)) clamp(1.25rem, 4vw, 5rem) 3rem;
 }
 
+/* Django's light/dark toggle: the Wagtail account theme applies instead
+ * (and its sizing lived in dark_mode.css, which is not loaded). */
+html.wda .theme-toggle,
+html.wda #header .theme-toggle {
+  display: none;
+}
+
 /* Standalone pages (popups, login): a Wagtail-like dark header. */
 html.wda #header {
   background: var(--w-color-surface-menus);
@@ -262,13 +269,21 @@ html.wda .submit-row input.default {
 }
 
 /* Secondary actions ("Save and add another", "Save and continue") */
-html.wda .submit-row input:not(.default) {
+html.wda .submit-row input:not(.default):not(:only-child) {
   background: transparent;
   color: var(--w-color-text-button-outline-default);
   border-color: var(--w-color-border-button-outline-default);
 }
 
-html.wda .submit-row input:not(.default):hover {
+/* Single-button forms (login, password change) keep the primary look. */
+html.wda .login .submit-row input,
+html.wda .submit-row input:only-child {
+  background: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+  border-color: transparent;
+}
+
+html.wda .submit-row input:not(.default):not(:only-child):hover {
   background: var(--w-color-surface-button-outline-hover);
   color: var(--w-color-text-button-outline-hover);
   border-color: var(--w-color-border-button-outline-hover);
