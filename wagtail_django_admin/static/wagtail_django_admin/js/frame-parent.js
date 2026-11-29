@@ -153,6 +153,110 @@
   }
   window.addEventListener('resize', sendViewport);
 
+  // ---------------------------------------------------------------------
+  // Popups (related-object add/change/delete/lookup) as Wagtail dialogs.
+  // frame-child.js routes Django's window.open() here; the page shown in a
+  // dialog gets its window.opener and close() from openerOf()/close().
+  // ---------------------------------------------------------------------
+  var popups = [];
+  var closeLabel = root.dataset.closeLabel || 'Close';
+
+  function svgIcon(name) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'icon icon-' + name);
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#icon-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function popupTitle(frame) {
+    try {
+      var config = frame.contentDocument.getElementById('wagtail-django-admin-config');
+      if (config) {
+        return JSON.parse(config.textContent).title || '';
+      }
+      return frame.contentDocument.title || '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function findPopup(win) {
+    for (var i = 0; i < popups.length; i += 1) {
+      if (popups[i].frame.contentWindow === win) {
+        return popups[i];
+      }
+    }
+    return null;
+  }
+
+  window.wagtailDjangoAdminPopups = {
+    open: function (url, name, opener) {
+      var target = new URL(url, window.location.href);
+      if (target.origin !== window.location.origin) {
+        return null;
+      }
+      var dialog = document.createElement('dialog');
+      dialog.className = 'wda-popup';
+      dialog.setAttribute('aria-labelledby', 'wda-popup-title-' + (popups.length + 1));
+
+      var header = document.createElement('header');
+      header.className = 'wda-popup__header';
+      var title = document.createElement('h2');
+      title.className = 'wda-popup__title';
+      title.id = 'wda-popup-title-' + (popups.length + 1);
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'wda-popup__close';
+      close.setAttribute('aria-label', closeLabel);
+      close.appendChild(svgIcon('cross'));
+      header.appendChild(title);
+      header.appendChild(close);
+
+      var frame = document.createElement('iframe');
+      frame.className = 'wda-popup__frame';
+      frame.name = name;
+      frame.title = '';
+      dialog.appendChild(header);
+      dialog.appendChild(frame);
+      document.body.appendChild(dialog);
+
+      var entry = { dialog: dialog, frame: frame, opener: opener };
+      popups.push(entry);
+      frame.addEventListener('load', function () {
+        var text = popupTitle(frame);
+        title.textContent = text;
+        frame.title = text;
+      });
+      close.addEventListener('click', function () {
+        dialog.close();
+      });
+      dialog.addEventListener('close', function () {
+        popups.splice(popups.indexOf(entry), 1);
+        // Remove after the closing frame's own scripts have finished.
+        window.setTimeout(function () {
+          dialog.remove();
+        }, 0);
+      });
+      frame.src = target.href;
+      dialog.showModal();
+      return frame.contentWindow;
+    },
+    openerOf: function (win) {
+      var entry = findPopup(win);
+      return entry ? entry.opener : null;
+    },
+    close: function (win) {
+      var entry = findPopup(win);
+      if (entry && entry.dialog.open) {
+        entry.dialog.close();
+      }
+    },
+  };
+
   window.addEventListener('message', function (event) {
     if (event.origin !== window.location.origin || event.source !== iframe.contentWindow) {
       return;

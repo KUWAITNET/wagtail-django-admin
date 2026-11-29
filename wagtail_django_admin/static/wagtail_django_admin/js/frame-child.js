@@ -70,6 +70,43 @@
     return;
   }
 
+  // Related-object popups as Wagtail dialogs (frame-parent.js). Django opens
+  // them with window.open() and talks to them through window.opener /
+  // win.close(); the dialog host provides both, so Django's code is
+  // unchanged. Without the host, popups stay browser windows.
+  var popupHost = null;
+  try {
+    popupHost = window.top.wagtailDjangoAdminPopups || null;
+  } catch (error) {
+    popupHost = null;
+  }
+  if (popupHost) {
+    var nativeOpen = window.open;
+    window.open = function (url, name, features) {
+      var target = url ? new URL(String(url), window.location.href) : null;
+      var isAdminPopup =
+        target &&
+        target.origin === window.location.origin &&
+        (target.searchParams.has('_popup') || /height=/.test(String(features || '')));
+      if (!isAdminPopup) {
+        return nativeOpen.apply(window, arguments);
+      }
+      return popupHost.open(target.href, name || '', window);
+    };
+    if (popupHost.openerOf(window)) {
+      // This page is shown in a popup dialog.
+      window.opener = popupHost.openerOf(window);
+      window.close = function () {
+        popupHost.close(window);
+      };
+      document.documentElement.classList.add('wda-popup');
+      return; // no frame syncing for popup pages
+    }
+  }
+  if (isPopup) {
+    return;
+  }
+
   function post(message) {
     message.source = SOURCE;
     parentWindow.postMessage(message, window.location.origin);

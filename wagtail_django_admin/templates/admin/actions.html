@@ -1,0 +1,9 @@
+{% extends "admin/actions.html" %}
+{% load wagtail_django_admin_tags %}
+{% comment %}
+    Django's change list action bar; only the label loses its ":" like
+    Wagtail labels. Extends Django's own template.
+{% endcomment %}
+{% block actions-form %}
+    {% for field in action_form %}{% if field.label %}<label>{{ field.label|wda_strip_label_suffix }} {{ field }}</label>{% else %}{{ field }}{% endif %}{% endfor %}
+{% endblock %}

@@ -1,6 +1,7 @@
 from django import template
 from django.urls import reverse
 from django.utils.html import json_script
+from django.utils.safestring import mark_safe
 
 from .. import settings as conf
 from ..frame import admin_root, frame_root
@@ -87,3 +88,30 @@ def wda_result_row_value_display(context, index):
 )
 def wda_search_form(context):
     return _modeladmin_tags().search_form(context)
+
+
+@register.filter
+def wda_label_tag(field):
+    """An admin field's <label> (or <legend>) without the form's label suffix (":").
+
+    Wagtail labels have no suffix; the suffix is removed only when it is the
+    last text in the label, so the label itself is never altered.
+    """
+    html = str(field.label_tag())
+    form = getattr(getattr(field, "field", None), "form", None) or getattr(field, "form", None)
+    suffix = getattr(form, "label_suffix", None)
+    if suffix is None:
+        from django.utils.translation import gettext
+
+        suffix = gettext(":")
+    for end in ("</label>", "</legend>"):
+        if suffix and html.endswith(suffix + end):
+            html = html[: -len(suffix + end)] + end
+            break
+    return mark_safe(html)  # noqa: S308 - Django's own label_tag output, shortened
+
+
+@register.filter
+def wda_strip_label_suffix(text):
+    """``"Date:"`` -> ``"Date"`` (also full-width and spaced colons)."""
+    return str(text).rstrip().rstrip(":：").rstrip()

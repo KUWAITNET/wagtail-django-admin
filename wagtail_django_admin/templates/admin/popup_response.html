@@ -1,0 +1,28 @@
+{% load i18n static %}<!DOCTYPE html>
+<html>
+  <head><title>{% translate 'Popup closing…' %}</title></head>
+  <body>
+    {% comment %}
+        Django's popup response, plus a shim for popups shown as dialogs in
+        the Wagtail page (frame-parent.js): the dialog's page has no
+        window.opener and cannot close itself, so both come from the page
+        that opened it. Without the Wagtail page this does nothing.
+    {% endcomment %}
+    <script {% csp_nonce_attr %}>
+      (function () {
+        try {
+          var host = window.top.wagtailDjangoAdminPopups;
+          if (host && window !== window.top && host.openerOf(window)) {
+            window.opener = host.openerOf(window);
+            window.close = function () { host.close(window); };
+          }
+        } catch (error) {}
+      })();
+    </script>
+    <script id="django-admin-popup-response-constants"
+            src="{% static "admin/js/popup_response.js" %}"
+            data-popup-response="{{ popup_response_data }}"
+            {% csp_nonce_attr %}>
+    </script>
+  </body>
+</html>

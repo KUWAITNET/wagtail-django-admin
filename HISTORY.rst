@@ -34,6 +34,15 @@ wagtail-modeladmin 2.5+. Older stacks stay on ``main``.
 * Change list filters styled like Wagtail's listing filters (collapsible
   sections, radio-style choices, Wagtail buttons); date drill-down links as
   Wagtail pills.
+* Everything inside the frame in Wagtail's style: Wagtail SVG icons replace
+  Django's icons (related-object links, add/change/delete/view links,
+  booleans, date/time shortcuts, filter_horizontal, sorting, inline
+  delete); field labels without the ":" suffix and with Wagtail's red "*";
+  help text below the input; related-object popups open as Wagtail dialogs
+  (Django's opener/dismiss protocol is kept); date/time pickers without a
+  dimmed backdrop. Overrides ``admin/includes/fieldset.html``,
+  ``admin/widgets/split_datetime.html``, ``admin/actions.html`` (block
+  only) and ``admin/popup_response.html``.
 * Arabic translations for the library's own strings.
 * Language switch is a sidebar item (was an injected image); it keeps the
   page the user is on and works without a Referer. Fixed a crash on Django

@@ -135,6 +135,17 @@ admin markup, JavaScript and behaviour are unchanged, and its CSS variables
 are mapped to Wagtail's colour tokens (``admin_skin.css``). A project
 template extending ``admin/base.html`` keeps working.
 
+Inside Wagtail everything uses Wagtail's look: Wagtail's SVG icons replace
+Django's (``admin-icons.js``), labels have no ":" suffix and required
+fields get Wagtail's red "*", help text sits below the input, and
+related-object popups ("+", edit, delete, lookup) open as Wagtail dialogs
+instead of browser windows. The popups keep Django's own protocol
+(``window.opener`` / ``dismiss...Popup``), so ModelAdmin code is unaffected.
+For this the library also overrides ``admin/includes/fieldset.html``,
+``admin/widgets/split_datetime.html``, ``admin/popup_response.html`` and
+the ``actions-form`` block of ``admin/actions.html``; projects that override
+those templates should compare them with the library's versions.
+
 modeladmin helpers
 ------------------
 

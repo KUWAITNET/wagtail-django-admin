@@ -1,0 +1,7 @@
+{% load wagtail_django_admin_tags %}{% comment %}
+    Django's split date/time widget, with Wagtail-style sub-labels
+    ("Date" / "Time" without the trailing ":").
+{% endcomment %}<p class="datetime">
+  <label {% if widget.attrs.id %}for="{{ widget.subwidgets.0.attrs.id }}"{% endif %}>{{ date_label|wda_strip_label_suffix }}</label> {% with widget=widget.subwidgets.0 %}{% include widget.template_name %}{% endwith %}<br>
+  <label {% if widget.attrs.id %}for="{{ widget.subwidgets.1.attrs.id }}"{% endif %}>{{ time_label|wda_strip_label_suffix }}</label> {% with widget=widget.subwidgets.1 %}{% include widget.template_name %}{% endwith %}
+</p>

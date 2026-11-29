@@ -59,3 +59,75 @@
     display: none;
   }
 }
+
+/* Related-object popups shown as Wagtail dialogs (frame-parent.js). */
+.wda-popup {
+  width: min(1100px, 94vw);
+  height: min(86vh, 900px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3125rem;
+  overflow: hidden;
+  background: var(--w-color-surface-page);
+  color: var(--w-color-text-context);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.35);
+}
+
+.wda-popup[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.wda-popup::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.wda-popup__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem 0.75rem 1.5rem;
+  background: var(--w-color-surface-header);
+  border-bottom: 1px solid var(--w-color-border-furniture);
+}
+
+.wda-popup__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--w-color-text-label);
+}
+
+.wda-popup__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.1875rem;
+  background: transparent;
+  color: var(--w-color-icon-secondary);
+  cursor: pointer;
+}
+
+.wda-popup__close:hover {
+  background: var(--w-color-surface-button-outline-hover);
+  color: var(--w-color-icon-secondary-hover);
+}
+
+.wda-popup__close .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.wda-popup__frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--w-color-surface-page);
+}

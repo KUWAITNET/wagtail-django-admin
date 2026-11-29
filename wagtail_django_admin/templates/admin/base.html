@@ -26,6 +26,9 @@
             classList.add.apply(classList, "{{ wagtail_theme_classes|escapejs }}".split(" ").concat(["wda"]));
             if (window.top !== window.self) {
                 classList.add("wda-framed");
+                if (/[?&]_(popup|to_field)=/.test(window.location.search)) {
+                    classList.add("wda-popup");
+                }
             }
         })(document.documentElement.classList);
     </script>
@@ -34,6 +37,7 @@
     <link rel="stylesheet" href="{% versioned_static 'wagtail_django_admin/css/admin_skin.css' %}" {% csp_nonce_attr %}>
     {% wagtail_django_admin_frame_config %}
     <script src="{% versioned_static 'wagtail_django_admin/js/frame-child.js' %}" defer {% csp_nonce_attr %}></script>
+    <script src="{% versioned_static 'wagtail_django_admin/js/admin-icons.js' %}" defer {% csp_nonce_attr %}></script>
     {{ block.super }}
 {% endblock %}
 
