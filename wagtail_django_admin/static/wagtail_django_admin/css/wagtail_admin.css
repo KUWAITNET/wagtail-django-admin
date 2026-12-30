@@ -66,3 +66,12 @@
 #main > .content .main-content > .row > :has(> nav.pagination) > nav.pagination {
   margin-top: 0;
 }
+
+/*
+ * Sidebar: Django app names are often longer than Wagtail's own menu labels
+ * ("Authentication and Authorization"). Keep the submenu arrow at its full
+ * size; the label is truncated with an ellipsis instead, as in Wagtail.
+ */
+.sidebar-menu-item__link .sidebar-sub-menu-trigger-icon {
+  flex-shrink: 0;
+}
